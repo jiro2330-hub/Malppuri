@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script>if(matchMedia("(max-width: 760px)").matches&&!location.hash)location.replace("mobile.html#/home");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>말뿌리 — 우리말 어원</title>
+<meta name="theme-color" content="#0d0d10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>
+/* 폰·태블릿·PC 모두 같은 화면(mobile.html)을 씁니다. 화면 폭에 맞춰 자동으로 넓어집니다. */
+location.replace("mobile.html" + (location.hash && location.hash.indexOf("#/") === 0 ? location.hash : "#/home"));
+</script>
+<style>html{font-size:16pt}body{margin:0;background:#0d0d10;color:#eee;font-family:sans-serif;font-size:.75rem;display:flex;align-items:center;justify-content:center;height:100vh}a{color:#d4f25a}</style>
+</head>
+<body>
+<p>말뿌리를 여는 중… 자동으로 넘어가지 않으면 <a href="mobile.html#/home">여기</a>를 누르세요.</p>
+</body>
+</html>
