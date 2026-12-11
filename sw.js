@@ -1,5 +1,5 @@
 /* 말뿌리 오프라인 지원: 앱 본체는 미리 저장, 사전(data/)은 한 번 본 것만 저장 */
-const VER = "malppuri-202612090850";
+const VER = "malppuri-202612110753";
 const CORE = ["mobile.html", "app_data.js", "confuse.js", "study.js", "roots.js", "fonts/yethangul.woff2",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VER).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
