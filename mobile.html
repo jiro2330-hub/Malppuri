@@ -294,6 +294,7 @@
   .tcard.tmini .w{font-size:.875rem;line-height:1.2;padding-right:44px}
   .tcard.tmini .s{font-size:.5rem}
   .tcard.tmini .tc{position:absolute;top:10px;right:10px;font-size:.4375rem;padding:2px 7px;border-radius:99px;border:1px solid var(--line2);color:var(--ink3)}
+  .id-hl{color:var(--lime);font-weight:700}
   /* ═════ 태블릿·PC: 같은 디자인을 넓은 화면에 맞춰 펼침 ═════ */
   @media (min-width:700px){
     .app,.tabs{max-width:760px}
@@ -327,6 +328,7 @@
 <script src="confuse.js"></script>
 <script src="study.js"></script>
 <script src="roots.js"></script>
+<script src="idioms.js"></script>
 <script>
 /* ═════════ 공통 ═════════ */
 const $ = s => document.querySelector(s);
@@ -395,7 +397,7 @@ function dlHTML(dl){
   </div></div>`).join("");
 }
 
-/* ═════════ 라우팅 (#/home, #/dict, #/w/단어, #/d/키/id, #/toon, #/toon/단어, #/quiz, #/saved) ═════════ */
+/* ═════════ 라우팅 (#/home, #/dict, #/w/단어, #/d/키/id, #/toon, #/toon/단어, #/quiz, #/saved, #/idiom) ═════════ */
 function route(){
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
   const p = h.split("/");
@@ -478,6 +480,9 @@ function viewHome(){
     <button class="card" style="text-align:left;display:flex;align-items:center;gap:14px;width:100%" data-go="#/mix">
       <span style="width:46px;height:46px;border-radius:14px;background:var(--coral);color:var(--bg);display:flex;align-items:center;justify-content:center">${ic("mix")}</span>
       <span style="flex:1"><b style="font-size:.75rem">헷갈리는 말 ${CF.count()}쌍</b><br><span class="muted" style="font-size:.5625rem">결재·결제, 맞히다·맞추다… 짝 카드와 퀴즈</span></span>${ic("arrow", 18)}</button>
+    <button class="card" style="text-align:left;display:flex;align-items:center;gap:14px;width:100%;margin-top:10px" data-go="#/idiom">
+      <span style="width:46px;height:46px;border-radius:14px;background:var(--lime);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800">속</span>
+      <span style="flex:1"><b style="font-size:.75rem">속담·관용구</b><br><span class="muted" style="font-size:.5625rem">발이 넓다, 가는 날이 장날… 뜻·예문·퀴즈</span></span>${ic("arrow", 18)}</button>
     <div class="card" style="padding:4px 16px">${traps.slice(0, 6).map((w, i) => `<button class="trow" data-go="#/w/${encodeURIComponent(w.w)}">
       <span class="num">${i+1}</span><span class="t"><b>${esc(w.w)} <span style="display:inline;color:var(--ink3);font-weight:400">${esc(w.hj)}</span></b><span>${esc(w.short)}</span></span>${ic("arrow", 16)}</button>`).join("")}</div>
     ${stories.length ? `    <div class="sec-h"><h2>사연 있는 말</h2><small>깊이 읽기</small></div>
@@ -691,6 +696,7 @@ async function render(){
   else if (r.name === "mix") html = `<div class="page" id="cfbox"></div>`;
   else if (r.name === "quiz") html = `<div class="page" id="stbox"></div>`;
   else if (r.name === "roots") html = `<div class="page" id="rtbox"></div>`;
+  else if (r.name === "idiom") html = `<div class="page" id="idbox"></div>`;
   else if (r.name === "saved") html = viewSaved();
   else html = viewHome();
   $("#view").innerHTML = html;
@@ -698,6 +704,7 @@ async function render(){
   if (r.name === "w") { afterWord(r.a); STUDY.seen("story", r.a); }
   if (r.name === "quiz") STUDY.mount($("#stbox"), {onWord: w => go(`#/w/${encodeURIComponent(w)}`), onCf: id => go(`#/mix/${id}`), scroll: true, start: r.a || null});
   if (r.name === "roots") ROOTS.mount($("#rtbox"), {onWord: w => go(`#/w/${encodeURIComponent(w)}`), onCf: id => go(`#/mix/${id}`)});
+  if (r.name === "idiom") IDIOM.mount($("#idbox"));
   if (r.name === "mix") CF.mount($("#cfbox"), {onWord: w => go(`#/w/${encodeURIComponent(w)}`), scroll: true, start: r.a || null});
   if (r.name === "dict") {
     const inp = $("#q");
