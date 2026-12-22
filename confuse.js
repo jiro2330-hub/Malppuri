@@ -677,5 +677,25 @@ const CF = (() => {
     if (opt.start) start(opt.start); else render();
     return { render, start };
   }
-  return { mount, count: () => CONFUSE.length, saved: () => favs.map(byId).filter(Boolean).map(c => ({id:c.id, title:title(c), key:c.key})) };
+  /* 사전 연결: 항목의 바른 표기·틀린 표기 어느 쪽으로 찾아도 짝 카드를 보여 준다.
+     같은 글자인데 뜻이 다른 말(동음이의어)로 엉뚱하게 붙는 경우는 LINK_SKIP 에 "단어|항목id" 로 적어 뺀다. */
+  const LINK_SKIP = new Set([]);
+  const norm = w => String(w).replace(/\s*✕\s*$/, "").replace(/[()]/g, "").trim();
+  const IDX = (() => { const m = new Map();
+    CONFUSE.forEach(c => c.pair.forEach(p => norm(p.w).split(/\s*[\/·]\s*/).forEach(w => { if (!w) return; if (!m.has(w)) m.set(w, []); if (!m.get(w).includes(c)) m.get(w).push(c); })));
+    return m; })();
+  const lookup = w => (IDX.get(norm(w)) || []).filter(c => !LINK_SKIP.has(norm(w) + "|" + c.id)).slice(0, 2)
+    .map(c => ({id:c.id, title:title(c), key:c.key, cat:c.cat, wrongForm: c.pair.some(p => /✕/.test(p.w) && norm(p.w) === norm(w))}));
+  /* 오늘의 헷갈리는 말: 틀린 기록이 있는 항목을 먼저, 없으면 뜻·문해력·사이시옷·표기·쓰임 항목을 날짜 순서대로 돈다 */
+  const DAILY_CATS = ["뜻", "문해력", "사이시옷", "표기", "쓰임"];
+  const seeded = (arr, seed) => { const a = arr.slice(); let x = seed >>> 0 || 1;
+    for (let i = a.length - 1; i > 0; i--) { x = (x * 1103515245 + 12345) >>> 0; const j = x % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const DAILY = seeded(CONFUSE.filter(c => DAILY_CATS.includes(c.cat)), 20261223);
+  function daily(day) {
+    const w = [...new Set(Object.keys(wrong).filter(k => wrong[k] > 0).map(k => k.split("|")[0]))].map(byId).filter(c => c && DAILY_CATS.includes(c.cat));
+    const pool = w.length ? w : DAILY; if (!pool.length) return null;
+    const c = pool[((day % pool.length) + pool.length) % pool.length];
+    return {id:c.id, title:title(c), key:c.key, cat:c.cat, pair:c.pair, wrong: !!w.length};
+  }
+  return { mount, count: () => CONFUSE.length, saved: () => favs.map(byId).filter(Boolean).map(c => ({id:c.id, title:title(c), key:c.key})), lookup, daily, dailyCount: () => DAILY.length };
 })();
