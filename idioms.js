@@ -15,6 +15,13 @@ const IDIOM = (() => {
       if (idx.has(k)) return COMMON_SET.add(idx.get(k));
       for (const [kk, i] of idx) if (kk.startsWith(k) || (k.startsWith(kk) && kk.length >= k.length - 2)) { COMMON_SET.add(i); break; } });
   }
+  /* 표현 이름으로 찾기: 똑같은 것 → 괄호·띄어쓰기를 뺀 것 → 앞부분이 같은 것 */
+  function findByName(name) {
+    const nos = w => clean(w).replace(/ /g, ""), k = nos(name); let i = DATA.findIndex(r => r[0] === name);
+    if (i < 0) i = DATA.findIndex(r => nos(r[0]) === k);
+    if (i < 0) i = DATA.findIndex(r => { const x = nos(r[0]); return x.startsWith(k) || (k.startsWith(x) && x.length >= k.length - 2); });
+    return i;
+  }
   const isCommon = r => COMMON_SET && COMMON_SET.has(DATA.indexOf(r));
   const load = cb => { if (DATA) return cb(); waiting.push(cb);
     if (waiting.length === 1) { const s = document.createElement("script"); s.src = "data/idioms.js";
@@ -52,14 +59,14 @@ const IDIOM = (() => {
     return {kind:"빈칸 채우기", q:shown, hint:sd(r[2][0]), opts, ans:opts.indexOf(tok), r};
   }
 
-  function mount(el) {
+  function mount(el, opt = {}) {
     const st = { mode:"list", kind:-2, q:"", n:PAGE, sel:null, round:null };
     el.innerHTML = `<div class="cf"><div class="cf-head"><h2>속담·관용구</h2><p>불러오는 중…</p></div></div>`;
-    load(() => render());
+    load(() => { if (opt.pin) { const i = findByName(opt.pin); if (i >= 0) { st.pin = i; st.sel = i; } } render(); });
 
     function filtered() {
       const q = st.q.trim();
-      return (st.kind === -2 ? [...COMMON_SET].sort((a, b) => a - b).map(i => DATA[i]) : DATA).filter(r => (st.kind < 0 || r[1] === st.kind) && (!q || r[0].includes(q) || clean(r[0]).includes(q) || r[2].some(d => d.includes(q))));
+      return (st.kind === -2 ? [...COMMON_SET].sort((a, b) => (b === st.pin) - (a === st.pin) || a - b).map(i => DATA[i]) : DATA).filter(r => (st.kind < 0 || r[1] === st.kind) && (!q || r[0].includes(q) || clean(r[0]).includes(q) || r[2].some(d => d.includes(q))));
     }
     function cardHTML(r) {
       return `<article class="cf-card">

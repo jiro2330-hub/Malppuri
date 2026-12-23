@@ -134,7 +134,7 @@ const STUDY = (() => {
   /* ── 화면 ── */
   function mount(el, opt = {}) {
     const st = {mode: opt.start || "home", r: null};
-    const MODES = [["mix","섞어서 10문제"], ...Object.entries(TYPES).map(([k, v]) => [k, v.label]), ["cf","헷갈리는 말"]];
+    const MODES = [["mix","섞어서 10문제"], ...Object.entries(TYPES).map(([k, v]) => [k, v.label]), ["cf","헷갈리는 말 문제"]];
     function start(mode) { st.mode = mode; st.r = {items: round(mode), n:0, score:0, picked:null}; render(); }
     function viewHome() {
       const due = dueIds().length;
@@ -167,7 +167,7 @@ const STUDY = (() => {
         ${st.mode !== "home" ? `<button class="st-back" data-st="home">← 학습 처음으로</button>` : ""}
         ${st.mode === "home" ? viewHome() : viewQuiz()}</div>`;
       const on = (sel, fn) => el.querySelectorAll(sel).forEach(b => b.onclick = () => fn(b));
-      on("[data-st]", b => b.dataset.st === "home" ? (st.mode = "home", render()) : start(b.dataset.st));
+      on("[data-st]", b => b.dataset.st === "home" ? ((opt.onHome && opt.onHome()) || (st.mode = "home", render())) : start(b.dataset.st));
       on("[data-word]", b => opt.onWord(b.dataset.word));
       on("[data-cf]", b => opt.onCf(b.dataset.cf));
       on("[data-pick]", b => { const r = st.r; if (r.picked !== null) return; const it = r.items[r.n], k = +b.dataset.pick;
