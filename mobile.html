@@ -124,6 +124,8 @@
   .tag{padding:5px 11px;border-radius:99px;border:1px solid var(--line2);font-size:.625rem;color:var(--ink2)}
   .tag.lime{background:var(--fill);border-color:var(--fillB);color:var(--on);font-weight:700}
   .bigword{font-family:var(--display);font-size:3.25rem;line-height:1;letter-spacing:-.02em;word-break:keep-all}
+  .bigword.long{font-size:2.125rem;line-height:1.2}
+  .toonbtn>:last-child{flex:0 0 auto;margin-left:10px}
   .bigword.old{font-family:var(--old);font-weight:700}
   .hj{font-size:1rem;color:var(--ink3);margin-left:6px;font-family:var(--old)}
   .cert{font-size:.625rem;color:var(--ink3);margin-top:8px}
@@ -409,6 +411,8 @@
   .cover{display:block;height:156px;background:#eef5f9;overflow:hidden} .cover svg{display:block;width:100%;height:100%}
   .chg{font-size:.8125rem;font-weight:700;line-height:1.5;word-break:keep-all}
   .chg i{font-style:normal;font-weight:400;opacity:.6;margin:0 4px}
+  .newart{align-self:flex-start;display:inline-block;background:var(--fill);color:var(--on);font-size:.625rem;font-weight:700;border-radius:99px;padding:3px 10px;margin-top:6px}
+  .viewer.nv{gap:0} .viewer.nv svg.wt-panel{margin-bottom:-1px}
   .thmenu{position:fixed;z-index:40;top:calc(62px + env(safe-area-inset-top));right:max(16px,calc(50vw - var(--appw,480px)/2 + 16px));background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:6px;min-width:176px;box-shadow:0 12px 32px rgba(0,0,0,.28)}
   .thmenu[hidden]{display:none}
   .thmenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:none;border-radius:12px;padding:0 12px;font-size:.6875rem;text-align:left}
@@ -428,6 +432,7 @@
 </div>
 
 <script src="app_data.js"></script>
+<script src="toon2.js"></script>
 <script src="confuse.js"></script>
 <script src="study.js"></script>
 <script src="roots.js"></script>
@@ -531,8 +536,8 @@ function dlHTML(dl){
 
 /* ═════════ 라우팅 (#/home, #/dict, #/w/단어, #/d/키/id, #/toon, #/toon/단어, #/quiz, #/saved, #/idiom) ═════════ */
 function route(){
-  const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
-  const p = h.split("/");
+  /* 먼저 나누고 나중에 푼다: 이름에 빗금이 든 말(싹수 / 싸가지)도 열리게 */
+  const p = location.hash.replace(/^#\/?/, "").split("/").map(x => { try { return decodeURIComponent(x); } catch { return x; } });
   if (!p[0]) return {name:"home"};
   return {name:p[0], a:p[1], b:p[2]};
 }
@@ -660,6 +665,7 @@ function changeHTML(w){
 /* 웹툰 첫 칸에서 제목띠·말풍선을 뺀 표지 그림 */
 function coverHTML(name){
   try {
+    if (WT.isNew && WT.isNew(name)) return `<span class="cover">${WT.cover(name).replace('class="wt-panel"', 'aria-hidden="true" preserveAspectRatio="xMidYMin slice"').replace(' role="img"', "")}</span>`;   // 새 편은 글자 없는 첫 장면
     const d = document.createElement("div"); d.innerHTML = WT.render(name); const v = d.querySelector("svg.wt-panel"); if (!v) return "";
     [...v.children].forEach(g => { if (g.tagName !== "g") return; const t = g.querySelector("text"), b = g.firstElementChild; if (!t || !b) return;
       const fl = (b.getAttribute("fill") || "").toLowerCase(); if (/말뿌리 웹툰/.test(g.textContent) || (g.children.length <= 3 && t.textContent.length > 14) || (g.children.length <= 6 && ["#fff","#ffffff","#ffe39a"].includes(fl))) g.remove(); });
@@ -673,7 +679,7 @@ function coverHTML(name){
 function viewHome(){
   const {story, cf, third} = todayCards();
   const due = STUDY.dueCount(), k = STUDY.streak();
-  const toons = WORDS.filter(w => WT.has(w.w)).slice(-12).reverse();
+  const isN = w => WT.isNew && WT.isNew(w.w), tl = WORDS.filter(w => WT.has(w.w)).reverse(), toons = [...tl.filter(isN), ...tl.filter(w => !isN(w))].slice(0, 12);   // 새로 그린 편 먼저
   const h = DICT.meta && DICT.meta.hist, oe = h && h.length ? h[dayNum() % h.length] : null;
   const sl = FUN_OK().filter(s => s.abbr), qz = sl.length >= 4 ? pickDay(sl, 7404) : null;
   const qopts = qz ? seededOrder([qz, ...seededOrder(sl.filter(s => s !== qz), dayNum()).slice(0, 3)], dayNum() + 3) : [];
@@ -698,7 +704,7 @@ function viewHome(){
       : `<button class="daily d3" data-go="#/idiom/${FUN.idioms.indexOf(third.v)}"><span class="dk">③ 오늘의 ${third.v[1] ? "관용구" : "속담"}</span>
           <span class="dw sm">${esc(third.v[0])}</span><span class="dd">${esc(third.v[2])}</span><span class="dgo">예문까지 보기 ${ic("arrow", 14)}</span></button>`) : ""}
     ${toons.length ? `<div class="sec-h"><h2>새로 올라온 웹툰</h2><button class="lnk" data-go="#/toon">전체 ${WORDS.filter(w => WT.has(w.w)).length}편 ${ic("arrow", 14)}</button></div>
-    <div class="hscroll">${toons.map((w, i) => `<button class="tcard tmini ${i%2?"alt":""}" data-go="#/toon/${encodeURIComponent(w.w)}"><span class="w">${esc(w.w)}</span><span class="s">${esc(w.short).slice(0, 34)}</span></button>`).join("")}</div>` : ""}
+    <div class="hscroll">${toons.map((w, i) => `<button class="tcard tmini ${i%2?"alt":""}" data-go="#/toon/${encodeURIComponent(w.w)}"><span class="w">${esc(w.w)}</span><span class="s">${esc(w.short).slice(0, 34)}</span>${isN(w) ? '<span class="newart">새 그림</span>' : ""}</button>`).join("")}</div>` : ""}
     ${qz ? `<div class="sec-h"><h2>줄임말 퀴즈</h2><small>오늘의 한 문제</small></div>
     <div class="card hq"><div class="hqq">‘<b>${esc(qz.w)}</b>’${josa(qz.w, "은", "는")} 무엇의 줄임말일까?</div>
       <div class="hqo">${qopts.map(o => `<button class="opt" data-hq="${o === qz ? 1 : 0}">${esc(o.parts)}</button>`).join("")}</div>
@@ -859,7 +865,7 @@ function viewWord(name){
   const st = STORIES[w.w];
   return `<div class="page read">
     <div class="tags"><span class="tag lime">#${esc(w.type.replace(/\s/g, "_"))}</span><span class="tag">#${esc(COLS[w.col].replace(/[·\s]/g, "_"))}</span></div>
-    <div><span class="bigword">${esc(w.w)}</span>${w.hj ? `<span class="hj">${esc(w.hj)}</span>` : ""}
+    <div><span class="bigword${w.w.length > 8 ? " long" : ""}">${esc(w.w)}</span>${w.hj ? `<span class="hj">${esc(w.hj)}</span>` : ""}
       <div class="cert">어원 신뢰도 <b>${esc(CERT[w.certainty])}</b></div></div>
     <div class="card def">${esc(w.short)}</div>
     ${cfCardsHTML(w.w)}
@@ -915,13 +921,13 @@ async function viewDictEntry(k, id){
 
 /* ═════════ 화면: 웹툰 ═════════ */
 function viewToonList(){
-  const toons = WORDS.filter(w => WT.has(w.w)).map((w, i) => ({w, i})).reverse();   // 최근에 추가된 편부터
+  const toons = WORDS.filter(w => WT.has(w.w)).map((w, i) => ({w, i: i + (WT.isNew && WT.isNew(w.w) ? 1e4 : 0)})).sort((a, b) => b.i - a.i);   // 새로 그린 편, 그다음 최근에 추가된 편
   return `<div class="page">
     <div class="sec-h"><h2>웹툰으로 보는 어원</h2><small>${toons.length}편</small></div>
     <input class="cf-search" type="search" placeholder="웹툰 찾기 (예: 고양이)" oninput="toonFilter(this.value)">
     <div class="cf-chips"><button class="cf-chip on" data-ts="new" onclick="toonSort('new',this)">최근 추가순</button><button class="cf-chip" data-ts="abc" onclick="toonSort('abc',this)">가나다순</button></div>
     <div class="toon-list" id="toonList">${toons.map(({w, i}) => `<button class="tcard tmini" data-n="${esc(w.w)}" data-i="${i}" data-go="#/toon/${encodeURIComponent(w.w)}">
-      <div class="w">${esc(w.w)}</div><div class="s">${esc(w.short).slice(0, 30)}…</div><span class="tc">${esc(CERT[w.certainty])}</span></button>`).join("")}</div>
+      <div class="w">${esc(w.w)}</div><div class="s">${esc(w.short).slice(0, 30)}…</div>${i >= 1e4 ? '<span class="newart">새 그림</span>' : ""}<span class="tc">${esc(CERT[w.certainty])}</span></button>`).join("")}</div>
     <p class="credit">새 웹툰은 ‘깊이 읽기’가 있는 단어부터 차례로 추가됩니다.</p>
   </div>`;
 }
@@ -936,7 +942,7 @@ function viewToon(name){
   if (!WT.has(name)) return `<div class="page"><div class="empty">웹툰이 없습니다.</div></div>`;
   STUDY.seen("toon", name);
   return `<div class="page read">
-    <div class="viewer">${WT.render(name)}</div>
+    <div class="viewer${WT.isNew && WT.isNew(name) ? " nv" : ""}">${WT.render(name)}</div>
     ${STUDY.toonScript(name)}
     <p class="note">극화된 장면이 있습니다. 사실 관계는 ‘깊이 읽기’의 근거 자료를 따릅니다.</p>
     <button class="primary" data-go="#/w/${encodeURIComponent(name)}">‘${esc(name)}’ 깊이 읽기</button>
