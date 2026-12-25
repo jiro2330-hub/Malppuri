@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════
    말뿌리 — 학습 엔진
-   · 간격 복습(1·3·7·14·30일)  · 학습 기록(읽은 이야기·본 웹툰·연속 학습일)
+   · 간격 복습(1·3·7·14·30일)  · 학습 기록(읽은 이야기·본 이야기·연속 학습일)
    · 퀴즈 유형: 뜻 / 단어 / 옛말 / 뿌리 / 한자 / 문해력 함정 / 헷갈리는 말
-   · 웹툰 대사 글로 보기
+   · 이야기 대사 글로 보기
    기록은 이 기기의 브라우저(localStorage)에만 저장된다.
    ═══════════════════════════════════════════════════════════ */
 const STUDY = (() => {
@@ -37,7 +37,7 @@ const STUDY = (() => {
   const seenCount = kind => Object.keys(S.seen).filter(k => k.startsWith(kind + ":")).length;
 
   /* ── 문제 만들기 ── */
-  const W = () => (typeof WORDS !== "undefined" ? WORDS : []);
+  const W = () => (typeof WORDS !== "undefined" ? WORDS.filter(w => w.col !== "place") : []);   // 땅 이름은 문제로 내지 않는다
   const CF = () => (typeof CONFUSE !== "undefined" ? CONFUSE : []);
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const pick = (arr, n, not) => shuffle(arr.filter(x => !not.includes(x))).slice(0, n);
@@ -126,7 +126,7 @@ const STUDY = (() => {
     return `<div class="st-grid">
       <div class="st-num"><b>${streak()}</b><span>일 연속 학습</span></div>
       <div class="st-num"><b>${seenCount("story")}</b><span>/ ${stories} 이야기 읽음</span></div>
-      <div class="st-num"><b>${seenCount("toon")}</b><span>/ ${toons} 웹툰 봄</span></div>
+      <div class="st-num"><b>${seenCount("toon")}</b><span>/ ${toons} 그림 이야기 봄</span></div>
       <div class="st-num"><b>${total ? Math.round(S.tally.ok / total * 100) : 0}%</b><span>정답률 (${total}문제)</span></div>
     </div>${colRows}`;
   }
@@ -178,17 +178,17 @@ const STUDY = (() => {
     return {render, start};
   }
 
-  /* ── 웹툰 대사 글로 보기 ── */
+  /* ── 이야기 대사 글로 보기 ── */
   function toonScript(name) {
     if (typeof WT === "undefined" || !WT.has(name) || typeof DOMParser === "undefined") return "";
     const doc = new DOMParser().parseFromString(`<div>${WT.render(name)}</div>`, "text/html");
     const panels = [...doc.querySelectorAll(".wt-panel")];
     const rows = panels.map((p, i) => {
       const lines = [...p.querySelectorAll("text")].map(t => { const ts = t.querySelectorAll("tspan"); return (ts.length ? [...ts].map(x => x.textContent).join(" ") : t.textContent).trim(); })
-        .filter(s => s && !/^말뿌리 웹툰/.test(s) && s.length > 1);
+        .filter(s => s && !/^말뿌리 (웹툰|이야기)/.test(s) && s.length > 1);
       return lines.length ? `<li><b>${i + 1}컷</b> ${lines.map(esc).join(" / ")}</li>` : "";
     }).join("");
-    return rows ? `<details class="st-script"><summary>웹툰 대사 글로 보기</summary><ol>${rows}</ol></details>` : "";
+    return rows ? `<details class="st-script"><summary>이야기 대사 글로 보기</summary><ol>${rows}</ol></details>` : "";
   }
 
   return {record, enroll, seen, dueCount: () => dueIds().length, streak, mount, toonScript, progressHTML};
