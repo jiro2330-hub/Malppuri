@@ -212,6 +212,16 @@
   .cf-head p{margin:4px 0 14px;color:var(--ink3);font-size:.625rem}
   .cf-modes{display:flex;gap:6px;margin-bottom:14px}
   .cf-modes button{flex:1;height:42px;border-radius:14px;border:1px solid var(--line2);background:var(--card);font-size:.625rem;font-weight:700;color:var(--ink2)}
+  .nx{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+  .nxbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden} .nxbar i{display:block;height:100%;border-radius:9px;background:var(--fill)}
+  .nxc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);border-radius:20px;background:var(--card);overflow:hidden;padding:0 14px 0 0;color:var(--ink)}
+  .nxc .tpart{flex:none;align-self:stretch;display:block;width:128px;min-height:96px;overflow:hidden;background:#cfe9f5}
+  .nxc .cover{position:static;display:block;width:100%;height:100%;opacity:1;-webkit-mask:none;mask:none} .nxc .cover svg{display:block;width:100%;height:100%}
+  .nxt{flex:1;padding:10px 0;display:flex;flex-direction:column;gap:5px;min-width:0} .nxt .q{font-size:.8125rem;font-weight:800;line-height:1.4;word-break:keep-all} .nxt .a{font-size:.625rem;color:var(--ink3)}
+  .toonbtn .t{word-break:keep-all}
+  .ttabs{gap:5px}
+  .ttabs button{flex:1 1 auto;height:50px;padding:0 4px;white-space:nowrap;line-height:1.45}
+  .ttabs button b{display:block;font-weight:800}
   .cf-modes button.on{background:var(--fill);border-color:var(--fillB);color:var(--on)}
   .cf-n{display:inline-block;min-width:16px;padding:0 4px;margin-left:2px;border-radius:8px;background:var(--coralF);color:var(--on);font-size:.625rem}
   .cf-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:0 16px}
@@ -320,7 +330,7 @@
   .cf-dot2{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--coralF);margin-left:6px;vertical-align:middle}
   @media (min-width:700px){ .cf-rtag{font-size:.625rem} }
 
-  /* 땅 이름: 그림 카드 */
+  /* 지명: 그림 카드 */
   .toon-list .tcard.tpic{height:auto;padding:0;overflow:hidden;position:relative;justify-content:flex-start}
   .tpic .tpart{display:block;height:112px;overflow:hidden;background:#cfe9f5}
   .tpic .cover{position:static;display:block;width:100%;height:100%;opacity:1;-webkit-mask:none;mask:none}
@@ -444,6 +454,7 @@
 
 <script src="app_data.js"></script>
 <script src="toon2.js"></script>
+<script src="hide.js"></script>
 <script src="confuse.js"></script>
 <script src="study.js"></script>
 <script src="roots.js"></script>
@@ -453,8 +464,8 @@
 /* ═════════ 공통 ═════════ */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const COLS = {trap:"문해력 함정",change:"뜻·꼴의 변천",hidden:"숨은 한자",dialect:"사투리",place:"땅 이름"};
-const CERT = {"정설":"정설","통설":"통설","여러설":"여러 설","민간어원":"민간어원 주의","전설":"전하는 이야기"};
+const COLS = {trap:"문해력 함정",change:"뜻·꼴의 변천",hidden:"숨은 한자",dialect:"사투리",place:"지명"};
+const CERT = {"정설":"정설","통설":"통설","여러설":"여러 설","민간어원":"민간어원 주의","전설":"전하는 이야기","풀이":"말뜻 풀이"};
 const ICON = {
   search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   home:'<path d="M3 11l9-7 9 7v9H3z"/>',
@@ -492,7 +503,10 @@ function oldFixDeep(v){
   else return oldFix(v);
   return v;
 }
-window.DICT_LOAD = (k, arr) => { arr = oldFixDeep(arr); DICT.chunks[k] = arr; (DICT.wait[k]||[]).forEach(f => f(arr)); delete DICT.wait[k]; };
+/* 성적인 속어와 정치 비하 표현은 보이지 않게 한다(hide.js, tools/make_hide.py) */
+const hideOK = typeof HIDE_ALL !== "undefined";
+const hideEntry = arr => hideOK ? arr.filter(e => !HIDE_ALL.has(e.id)).map(e => HIDE_PART[e.id] ? {...e, s:e.s.filter(s => !HIDE_PART[e.id].includes(s.n))} : e) : arr;
+window.DICT_LOAD = (k, arr) => { arr = hideEntry(oldFixDeep(arr)); DICT.chunks[k] = arr; (DICT.wait[k]||[]).forEach(f => f(arr)); delete DICT.wait[k]; };
 window.DICT_META = m => { DICT.meta = m; if (route().name === "dict" || route().name === "home") render(); };
 function dictKey(w){ for (const ch of w){ const c = ch.codePointAt(0); if ((c>=0xAC00&&c<=0xD7A3)||(c>=0x1100&&c<=0x11FF)||/[0-9A-Za-z]/.test(ch)) return c.toString(16).toUpperCase().padStart(4,"0"); } return "0000"; }
 function loadChunk(k){ return new Promise(res => {
@@ -507,7 +521,7 @@ DICT.idx = {}; DICT.iwait = {};
 const idxRow = r => { const t = r[4] ? r[4].split(",") : [];
   return {w:r[0], id:r[1], o:r[2] ? r[2].split(",").map(x => [x]) : [], h:r[3] ? 1 : undefined,
     s:[{d:r[5] + (r[5].length >= 28 ? "…" : ""), t:t[0] || "일반어"}, ...t.slice(1).map(x => ({t:x}))], dl:r[6] ? new Array(r[6]) : undefined, stub:r[7] ? 1 : undefined, light:1}; };
-window.DICT_IDX = (k, arr) => { arr = arr.map(r => { if (OLD_RE.test(r[0])) r[0] = oldFix(r[0]); if (OLD_RE.test(r[5])) r[5] = oldFix(r[5]); return idxRow(r); });
+window.DICT_IDX = (k, arr) => { if (hideOK) arr = arr.filter(r => !HIDE_ALL.has(r[1])).map(r => HIDE_1ST.has(r[1]) ? [...r.slice(0, 5), "", ...r.slice(6)] : r); arr = arr.map(r => { if (OLD_RE.test(r[0])) r[0] = oldFix(r[0]); if (OLD_RE.test(r[5])) r[5] = oldFix(r[5]); return idxRow(r); });
   DICT.idx[k] = arr; (DICT.iwait[k] || []).forEach(f => f(arr)); delete DICT.iwait[k]; };
 function loadIndex(k){ return new Promise(res => {
   if (DICT.idx[k]) return res(DICT.idx[k]);
@@ -856,7 +870,7 @@ function fillDictResults(){
   const q = state.q;
   dictSearch(q).then(res => {
     if (q !== state.q || !$("#dres")) return;
-    res = res.filter(e => { const f = findWord(e.w); return !f || f.col === "place"; });   // 땅 이름은 소리가 같은 다른 말(위도 등)이 있어 사전 결과도 보인다
+    res = res.filter(e => { const f = findWord(e.w); return !f || f.col === "place"; });   // 지명은 소리가 같은 다른 말(위도 등)이 있어 사전 결과도 보인다
     const fl = funLookup(q);
     const pre = cfCardsHTML(q) + (fl ? `<button class="item cfl" data-go="#/fun/${encodeURIComponent(fl.w)}"><span class="t"><span class="w">${esc(fl.w)}</span><span class="badge ${fl.avoid ? "b-old" : "b-toon"}">${fl.avoid ? "쓰지 않았으면 좋겠는 말" : "요즘 말"}</span><span class="s">${esc(fl.mean)}</span></span>${ic("arrow", 16)}</button>` : "");
     $("#dres").innerHTML = pre + `<div class="dsec">우리말샘 사전${res.length ? ` · ${res.length}${res.length>=50?"+":""}` : ""}</div>` + (res.length
@@ -877,13 +891,13 @@ function viewWord(name){
   return `<div class="page read">
     <div class="tags"><span class="tag lime">#${esc(w.type.replace(/\s/g, "_"))}</span><span class="tag">#${esc(COLS[w.col].replace(/[·\s]/g, "_"))}</span></div>
     <div><span class="bigword${w.w.length > 8 ? " long" : ""}">${esc(w.w)}</span>${w.hj ? `<span class="hj">${esc(w.hj)}</span>` : ""}
-      <div class="cert">${w.col === "place" ? "근거" : "어원 신뢰도"} <b>${esc(CERT[w.certainty])}</b></div></div>
+      <div class="cert">${w.col === "place" || w.certainty === "풀이" ? "근거" : "어원 신뢰도"} <b>${esc(CERT[w.certainty])}</b></div></div>
     <div class="card def">${esc(w.short)}</div>
     ${cfCardsHTML(w.w)}
     ${w.trap ? `<div class="trap"><div class="k">이렇게 오해해요</div>${w.trap}</div>` : ""}
     ${WT.has(w.w) ? `<button class="toonbtn" data-go="#/toon/${encodeURIComponent(w.w)}"><span><span class="k">그림으로 보기</span><br><span class="t">${esc(w.w)} 이야기<br>${w.one ? "그림 한 장" : `${(WT.render(w.w).match(/wt-panel/g)||[]).length}컷`}</span></span>
       <span style="width:52px;height:52px;border-radius:26px;background:var(--on);color:var(--fill);display:flex;align-items:center;justify-content:center">${ic("arrow", 24)}</span></button>` : ""}
-    <div class="card"><div class="lbl">${w.col === "place" ? "이름의 유래" : "어원 한눈에"}</div><p style="margin:0;line-height:1.75;color:var(--read)">${w.origin}</p></div>
+    <div class="card"><div class="lbl">${w.col === "place" ? "이름의 유래" : w.certainty === "풀이" ? "말 그대로의 뜻" : "어원 한눈에"}</div><p style="margin:0;line-height:1.75;color:var(--read)">${w.origin}</p></div>
     ${(w.parts||[]).length ? `<div><div class="lbl">한자 풀이</div><div class="hcards">${w.parts.map(p => `<div class="hcard"><div class="c">${esc(p[0])}</div><div class="hun">${esc(p[1])} ${esc(p[2])}</div><div class="n">${esc(p[3])}</div></div>`).join("")}</div></div>` : ""}
     ${(w.steps||[]).length ? `<div class="card"><div class="lbl">꼴과 뜻의 변천</div><div class="tl">${w.steps.map(s => `<div class="st"><div class="e">${esc(s[0])}</div><div class="f old">${esc(s[1])}</div>${s[2] ? `<div class="n">${esc(s[2])}</div>` : ""}</div>`).join("")}</div></div>` : ""}
     ${st ? `<div class="card story"><div class="lbl">깊이 읽기 · 이 말에 얽힌 역사</div>
@@ -896,7 +910,7 @@ function viewWord(name){
     ${w.ex ? `<div class="card"><div class="lbl">예문</div><div class="ex">${esc(w.ex)}</div></div>` : ""}
     ${(w.see||[]).length ? `<div><div class="lbl">같이 알면 좋은 말</div><div class="see">${w.see.map(s => `<button class="chip" data-go="#/w/${encodeURIComponent(s)}">${esc(s)}</button>`).join("")}</div></div>` : ""}
     <button class="primary favbtn" id="fav" style="${favStyle(fav)}">${favLabel(fav)}</button>
-    <p class="credit">어원 신뢰도 — 정설: 문헌 근거 분명 · 통설: 널리 받아들여짐 · 여러 설: 견해가 갈림 · 민간어원 주의: 근거가 약하거나 틀림 · 전하는 이야기: 전설이나 설화</p>
+    <p class="credit">어원 신뢰도 — 정설: 문헌 근거 분명 · 통설: 널리 받아들여짐 · 여러 설: 견해가 갈림 · 민간어원 주의: 근거가 약하거나 틀림 · 전하는 이야기: 전설이나 설화 · 말뜻 풀이: 따로 전하는 유래 없이 글자 그대로 풀이함</p>
   </div>`;
 }
 function afterWord(name){
@@ -931,23 +945,56 @@ async function viewDictEntry(k, id){
 }
 
 /* ═════════ 화면: 이야기 ═════════ */
-const TOON_TABS = [["all","전체"],["word","말"],["place","땅 이름"]];
+const TOON_TABS = [["all","전체"],["word","단어"],["say","속담·관용어"],["four","사자성어"],["place","지명"]];
+/* 이야기 갈래: 지명 → 속담·관용어 → 한자 네 글자(사자성어) → 나머지는 단어 */
+const toonKind = w => w.col === "place" ? "place" : /속담|관용/.test(w.type) ? "say" : /^[一-鿿]{4}$/.test(w.hj || "") ? "four" : "word";
+const KIND_L = Object.fromEntries(TOON_TABS);
+const TOON_HEAD = {all:"그림으로 보는 이야기", word:"단어 이야기", say:"속담·관용어 이야기", four:"사자성어 이야기", place:"지명 이야기"};
+const TOON_EX = {all:"이야기 찾기 (예: 고양이)", word:"단어 찾기 (예: 고양이)", say:"속담·관용어 찾기 (예: 혹)", four:"사자성어 찾기 (예: 새옹지마)", place:"지명·지역 찾기 (예: 서울)"};
 function viewToonList(){
   const tab = TOON_TABS.some(t => t[0] === state.tt) ? state.tt : "all";
-  const has = WORDS.filter(w => WT.has(w.w)), inTab = (w, t) => t === "all" || (t === "place") === (w.col === "place");
+  const has = WORDS.filter(w => WT.has(w.w)), inTab = (w, t) => t === "all" || toonKind(w) === t;
   const toons = has.filter(w => inTab(w, tab)).map(w => ({w, i: WORDS.indexOf(w) + (WT.isNew && WT.isNew(w.w) ? 1e4 : 0) - (w.one ? 5e3 : 0)})).sort((a, b) => b.i - a.i);   // 최근에 추가된 이야기 먼저, 한 장 그림은 그 뒤
-  const card = ({w, i}) => tab === "place"
-    ? `<button class="tcard tpic" data-n="${esc(w.w + " " + w.short)}" data-i="${i}" data-go="#/toon/${encodeURIComponent(w.w)}"><span class="tpart">${coverHTML(w.w, 1)}</span><span class="tpb"><span class="w">${esc(w.w)}</span><span class="s">${esc(w.short.split(/에 있는|에 각각|에 걸쳐|의 옛|지역의| 사이|에 있던/)[0])}</span></span><span class="tc">${w.one ? "한 장" : `${(WT.render(w.w).match(/wt-panel/g) || []).length}컷`}</span></button>`
+  const pic = tab === "place" || tab === "say" || tab === "four";   // 그림 카드로 보이는 탭
+  const card = ({w, i}) => pic
+    ? `<button class="tcard tpic" data-n="${esc(w.w + " " + w.short)}" data-i="${i}" data-go="#/toon/${encodeURIComponent(w.w)}"><span class="tpart" data-cv="${esc(w.w)}"></span><span class="tpb"><span class="w">${esc(w.w)}</span><span class="s">${esc(tab === "place" ? w.short.split(/에 있는|에 각각|에 걸쳐|의 옛|지역의| 사이|에 있던/)[0] : hookOf(w))}</span></span><span class="tc">${w.one ? "한 장" : "여러 컷"}</span></button>`
     : `<button class="tcard tmini" data-n="${esc(w.w)}" data-i="${i}" data-go="#/toon/${encodeURIComponent(w.w)}">
-      <div class="w">${esc(w.w)}</div><div class="s">${esc(w.short.length > 32 ? w.short.slice(0, 30) + "…" : w.short)}</div><span class="tc">${w.col === "place" ? "땅 이름" : esc(CERT[w.certainty])}</span></button>`;
+      <div class="w">${esc(w.w)}</div><div class="s">${esc(w.short.length > 32 ? w.short.slice(0, 30) + "…" : w.short)}</div><span class="tc">${esc(tab === "all" ? (toonKind(w) === "say" ? (/관용/.test(w.type) ? "관용어" : "속담") : KIND_L[toonKind(w)]) : CERT[w.certainty])}</span></button>`;
+  if (pic) requestAnimationFrame(fillCovers);
   return `<div class="page">
-    <div class="sec-h"><h2>${tab === "place" ? "땅 이름 이야기" : "그림으로 보는 이야기"}</h2><small>${toons.length}편</small></div>
-    <div class="cf-modes ttabs">${TOON_TABS.map(([k, l]) => `<button class="${k === tab ? "on" : ""}" aria-pressed="${k === tab}" onclick="toonTab('${k}')">${l} ${has.filter(w => inTab(w, k)).length}</button>`).join("")}</div>
-    <input class="cf-search" type="search" placeholder="${tab === "place" ? "땅 이름·지역 찾기 (예: 서울)" : "이야기 찾기 (예: 고양이)"}" oninput="toonFilter(this.value)">
+    <div class="sec-h"><h2>${TOON_HEAD[tab]}</h2><small>${toons.length}편</small></div>
+    <div class="cf-modes ttabs">${TOON_TABS.map(([k, l]) => `<button class="${k === tab ? "on" : ""}" aria-pressed="${k === tab}" onclick="toonTab('${k}')">${l}<b>${has.filter(w => inTab(w, k)).length}</b></button>`).join("")}</div>
+    <input class="cf-search" type="search" placeholder="${TOON_EX[tab]}" oninput="toonFilter(this.value)">
     <div class="cf-chips"><button class="cf-chip on" data-ts="new" onclick="toonSort('new',this)">최근 추가순</button><button class="cf-chip" data-ts="abc" onclick="toonSort('abc',this)">가나다순</button></div>
     <div class="toon-list" id="toonList">${toons.map(card).join("")}</div>
-    <p class="credit">${tab === "place" ? "땅 이름의 유래는 국립국어원 「우리말샘」을 따랐어요. 그림은 이름을 풀어 그린 상상 그림이라 실제 모습과 달라요." : "새 이야기는 차례로 추가됩니다."}</p>
+    <p class="credit">${tab === "place" ? "지명의 유래는 국립국어원 「우리말샘」을 따랐어요. 그림은 이름을 풀어 그린 상상 그림이라 실제 모습과 달라요." : "새 이야기는 차례로 추가됩니다."}</p>
   </div>`;
+}
+/* 카드의 한 줄 궁금증. 없으면 뜻의 앞부분 */
+const hookOf = w => (typeof HOOKS !== "undefined" && HOOKS[w.w]) || (w.col === "place" ? `${w.w}, 왜 이런 이름이 붙었을까?` : w.short.length > 34 ? w.short.slice(0, 32) + "…" : w.short);
+const nextQ = w => (typeof HOOKS !== "undefined" && HOOKS[w.w]) || (w.col === "place" ? hookOf(w) : `‘${w.w}’, 어디서 온 말일까?`);
+/* 이어서 볼 이야기 셋: 관련된 말 → 같은 갈래 → 다른 갈래. 안 본 것 먼저 */
+function nextToons(name){
+  const me = findWord(name), has = WORDS.filter(w => w.w !== name && WT.has(w.w)), kd = me ? toonKind(me) : "word", un = w => !STUDY.hasSeen("toon", w.w), out = [];
+  const add = list => { const l = list.filter(w => !out.includes(w)), q = l.filter(un); const p = q.length ? q : l; if (p.length) out.push(p[Math.floor(Math.random() * p.length)]); };
+  add(((me && me.see) || []).map(findWord).filter(w => w && has.includes(w)));
+  add(has.filter(w => toonKind(w) === kd && !w.one)); add(has.filter(w => toonKind(w) !== kd && !w.one));
+  while (out.length < 3 && out.length < has.length) add(has);
+  return out;
+}
+function nextHTML(name){
+  const me = findWord(name), kd = me ? toonKind(me) : "word", all = WORDS.filter(w => WT.has(w.w) && toonKind(w) === kd), n = all.filter(w => STUDY.hasSeen("toon", w.w)).length;
+  requestAnimationFrame(fillCovers);
+  return `<div class="nx"><div class="sec-h"><h2>이어서 볼 이야기</h2><small>${KIND_L[kd]} ${all.length}편 중 ${n}편 봤어요</small></div>
+    <div class="nxbar"><i style="width:${Math.max(2, n / all.length * 100)}%"></i></div>
+    ${nextToons(name).map(w => `<button class="nxc" data-go="#/toon/${encodeURIComponent(w.w)}"><span class="tpart" data-cv="${esc(w.w)}"></span><span class="nxt"><span class="q">${esc(nextQ(w))}</span><span class="a">${esc(w.w)} · ${KIND_L[toonKind(w)]}</span></span>${ic("arrow", 18)}</button>`).join("")}</div>`;
+}
+/* 지명 그림: 화면에 들어올 때 그린다(처음 여는 속도) */
+function fillCovers(){
+  const els = document.querySelectorAll("[data-cv]"), draw = e => { e.innerHTML = coverHTML(e.dataset.cv, 1); e.removeAttribute("data-cv"); };
+  if (!("IntersectionObserver" in window)) return els.forEach(draw);
+  const io = new IntersectionObserver(a => a.forEach(x => { if (x.isIntersecting) { io.unobserve(x.target); draw(x.target); } }), {rootMargin:"400px 0px"});
+  els.forEach(e => io.observe(e));
 }
 function toonTab(k){ state.tt = k; render(); }
 function toonFilter(q){ q = q.trim(); document.querySelectorAll("#toonList .tcard").forEach(c => c.style.display = !q || c.dataset.n.includes(q) ? "" : "none"); }
@@ -963,8 +1010,9 @@ function viewToon(name){
   return `<div class="page read">
     <div class="viewer${WT.isNew && WT.isNew(name) ? " nv" : ""}">${WT.render(name)}</div>
     ${STUDY.toonScript(name)}
-    <p class="note">${(findWord(name) || {}).one ? "이름의 뜻을 풀어 그린 상상 그림이라 실제 모습과 달라요." : "극화된 장면이 있습니다. 사실 관계는 단어 화면의 풀이를 따릅니다."}</p>
+    <p class="note">${(findWord(name) || {}).one ? ((findWord(name) || {}).col === "place" ? "이름의 뜻을 풀어 그린 상상 그림이라 실제 모습과 달라요." : "말뜻을 풀어 그린 상상 그림이에요.") : "극화된 장면이 있습니다. 사실 관계는 단어 화면의 풀이를 따릅니다."}</p>
     <button class="primary" data-go="#/w/${encodeURIComponent(name)}">‘${esc(name)}’ 풀이 보기</button>
+    ${nextHTML(name)}
   </div>`;
 }
 

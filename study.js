@@ -191,5 +191,5 @@ const STUDY = (() => {
     return rows ? `<details class="st-script"><summary>이야기 대사 글로 보기</summary><ol>${rows}</ol></details>` : "";
   }
 
-  return {record, enroll, seen, dueCount: () => dueIds().length, streak, mount, toonScript, progressHTML};
+  return {record, enroll, seen, hasSeen: (kind, w) => !!S.seen[kind + ":" + w], dueCount: () => dueIds().length, streak, mount, toonScript, progressHTML};
 })();
