@@ -331,7 +331,7 @@
   @media (min-width:700px){ .cf-rtag{font-size:.625rem} }
 
   /* 지명: 그림 카드 */
-  .toon-list .tcard.tpic{height:auto;padding:0;overflow:hidden;position:relative;justify-content:flex-start}
+  .tcard.tpic{height:auto;padding:0;overflow:hidden;position:relative;justify-content:flex-start}
   .tpic .tpart{display:block;height:112px;overflow:hidden;background:#cfe9f5}
   .tpic .cover{position:static;display:block;width:100%;height:100%;opacity:1;-webkit-mask:none;mask:none}
   .tpic .cover svg{display:block;width:100%;height:100%}
@@ -342,10 +342,6 @@
   @media (min-width:700px){ .tpic .tpart{height:140px} }
 
   /* 이야기 목록: 작은 카드 */
-  .tcard.tmini{height:auto;min-height:96px;padding:12px 14px;gap:4px;justify-content:flex-start;position:relative}
-  .tcard.tmini .w{font-size:.875rem;line-height:1.2;padding-right:44px}
-  .tcard.tmini .s{font-size:.625rem}
-  .tcard.tmini .tc{position:absolute;top:10px;right:10px;font-size:.625rem;padding:2px 7px;border-radius:99px;border:1px solid var(--line2);color:var(--ink3)}
   .id-hl{color:var(--lime);font-weight:700}
   /* ═════ 태블릿·PC: 같은 디자인을 넓은 화면에 맞춰 펼침 ═════ */
   @media (min-width:700px){
@@ -436,6 +432,29 @@
   .viewer.nv{gap:0} .viewer.nv svg.wt-panel{margin-bottom:-1px}
   .thmenu{position:fixed;z-index:40;top:calc(62px + env(safe-area-inset-top));right:max(16px,calc(50vw - var(--appw,480px)/2 + 16px));background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:6px;min-width:176px;box-shadow:0 12px 32px rgba(0,0,0,.28)}
   .thmenu[hidden]{display:none}
+  /* 사전 범위 고르기 */
+  .dbar{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+  .dbar::-webkit-scrollbar{display:none}
+  .dbar .chip{flex:1 0 auto;padding:0 10px}
+  .dbar .dsel{gap:4px;flex:1 1 auto;min-width:0}
+  .dbar .dsel span{overflow:hidden;text-overflow:ellipsis}
+  .search .dbar svg{flex:none;position:static;transform:none;color:inherit}
+  .sheet-h .iconbtn{font-size:.875rem}
+  @media (max-width:389px){.dbar{gap:4px}.dbar .chip{padding:0 8px}}
+  .dnow{margin:8px 2px 0;font-size:.625rem;color:var(--ink3)}
+  .dnow b{color:var(--ink2)}
+  .sheetbg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+  .sheet{width:100%;max-width:480px;max-height:82vh;display:flex;flex-direction:column;background:var(--card);border-radius:24px 24px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));animation:shup .18s ease-out}
+  .sheet-h{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px 10px;font-size:.875rem}
+  .sheet-l{overflow-y:auto;overscroll-behavior:contain}
+  .scope{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:7px 12px;border:0;border-radius:14px;background:none;color:inherit;text-align:left}
+  .scope b{display:block;font-size:.75rem}
+  .scope i{display:block;font-style:normal;font-size:.625rem;color:var(--ink3);margin-top:1px}
+  .scope em{flex:none;font-style:normal;font-size:.625rem;color:var(--ink2)}
+  .scope.on,.scope.on i,.scope.on em{background:var(--fill);color:var(--on)}
+  @keyframes shup{from{transform:translateY(24px);opacity:.4}}
+  @media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+  @media (min-width:700px){.sheetbg{align-items:center}.sheet{border-radius:24px}}
   .thmenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:none;border-radius:12px;padding:0 12px;font-size:.6875rem;text-align:left}
   .thmenu button[aria-checked="true"]{background:var(--fill);color:var(--on);font-weight:700}
   .thnote{display:flex;flex-direction:column;gap:10px} .thnote p{margin:0} .thnote div{display:flex;gap:8px}
@@ -575,7 +594,7 @@ try { history.scrollRestoration = "manual"; } catch (e) {}
 window.addEventListener("scroll", () => { if (!restoring && location.hash === curHash) POS[curHash] = window.scrollY; }, {passive:true});
 ["touchstart","wheel"].forEach(t => window.addEventListener(t, () => { restoring = 0; }, {passive:true}));
 window.addEventListener("hashchange", async () => {
-  const y = navFwd ? 0 : (POS[location.hash] || 0), me = Date.now() + Math.random(); navFwd = false; curHash = location.hash; restoring = me; closeTheme();
+  const y = navFwd ? 0 : (POS[location.hash] || 0), me = Date.now() + Math.random(); navFwd = false; curHash = location.hash; restoring = me; closeTheme(); closeSheet();
   await render(); window.scrollTo(0, 0);
   if (!y) { restoring = 0; return; }
   for (const ms of [0, 40, 60, 150, 300, 500]) { await new Promise(f => setTimeout(f, ms)); if (restoring !== me) return; window.scrollTo(0, y); }
@@ -649,7 +668,7 @@ const favStyle = on => "justify-content:center;" + (on ? "background:var(--card)
 const favLabel = on => `${ic("save", 18, on ? "currentColor" : "none")} ${on ? "단어장에 저장됨" : "단어장에 저장"}`;
 function tabBar(r){
   const t = [["dict","사전","book"],["toon","이야기","toon"],["home","홈","home"],["quiz","학습","quiz"],["saved","단어장","save"]];
-  const cur = r.name==="w"||r.name==="d" ? "dict" : r.name==="mix" ? "quiz" : ["roots","idiom","fun",""].includes(r.name) ? "home" : r.name;
+  const cur = ["w","d","roots","idiom","fun"].includes(r.name) ? "dict" : r.name==="mix" ? "quiz" : r.name==="" ? "home" : r.name;
   return t.map(([k, l, i]) => `<button class="${cur===k?"on":""} ${k==="home"?"hm":""}" data-go="#/${k}">${ic(i, k==="home" ? 26 : 22)}${l}</button>`).join("");
 }
 
@@ -703,10 +722,10 @@ function coverHTML(name, scene){
 }
 
 /* ═════════ 화면: 홈 ═════════ */
-function viewHome(){
+function viewHome(){ requestAnimationFrame(fillCovers);
   const {story, cf, third} = todayCards();
   const due = STUDY.dueCount(), k = STUDY.streak();
-  const isN = w => WT.isNew && WT.isNew(w.w), tl = WORDS.filter(w => WT.has(w.w) && !w.one).reverse(), toons = [...tl.filter(isN), ...tl.filter(w => !isN(w))].slice(0, 12);   // 새로 그린 편 먼저
+  const isN = w => WT.isNew && WT.isNew(w.w), tl = WORDS.filter(w => WT.has(w.w) && !w.one).reverse(), toons = [...tl.filter(isN), ...tl.filter(w => !isN(w))].sort((a, b) => lateOf(b) - lateOf(a)).slice(0, 12);   // 새로 그린 편 먼저
   const h = DICT.meta && DICT.meta.hist, oe = h && h.length ? h[dayNum() % h.length] : null;
   const sl = FUN_OK().filter(s => s.abbr), qz = sl.length >= 4 ? pickDay(sl, 7404) : null;
   const qopts = qz ? seededOrder([qz, ...seededOrder(sl.filter(s => s !== qz), dayNum()).slice(0, 3)], dayNum() + 3) : [];
@@ -731,7 +750,7 @@ function viewHome(){
       : `<button class="daily d3" data-go="#/idiom/${FUN.idioms.indexOf(third.v)}"><span class="dk">③ 오늘의 ${third.v[1] ? "관용구" : "속담"}</span>
           <span class="dw sm">${esc(third.v[0])}</span><span class="dd">${esc(third.v[2])}</span><span class="dgo">예문까지 보기 ${ic("arrow", 14)}</span></button>`) : ""}
     ${toons.length ? `<div class="sec-h"><h2>새로 올라온 이야기</h2><button class="lnk" data-go="#/toon">전체 ${WORDS.filter(w => WT.has(w.w)).length}편 ${ic("arrow", 14)}</button></div>
-    <div class="hscroll">${toons.map((w, i) => `<button class="tcard tmini ${i%2?"alt":""}" data-go="#/toon/${encodeURIComponent(w.w)}"><span class="w">${esc(w.w)}</span><span class="s">${esc(w.short).slice(0, 34)}</span>${isN(w) ? '<span class="newart">새 그림</span>' : ""}</button>`).join("")}</div>` : ""}
+    <div class="hscroll">${toons.map((w, i) => `<button class="tcard tpic" data-go="#/toon/${encodeURIComponent(w.w)}"><span class="tpart" data-cv="${esc(w.w)}"></span><span class="tpb"><span class="w">${esc(w.w)}</span><span class="s">${esc(subOf(w))}</span></span></button>`).join("")}</div>` : ""}
     ${qz ? `<div class="sec-h"><h2>줄임말 퀴즈</h2><small>오늘의 한 문제</small></div>
     <div class="card hq"><div class="hqq">‘<b>${esc(qz.w)}</b>’${josa(qz.w, "은", "는")} 무엇의 줄임말일까?</div>
       <div class="hqo">${qopts.map(o => `<button class="opt" data-hq="${o === qz ? 1 : 0}">${esc(o.parts)}</button>`).join("")}</div>
@@ -832,8 +851,31 @@ function afterSaved(){
 
 /* ═════════ 화면: 사전 목록 ═════════ */
 function hay(w){ return [w.w, w.hj, w.short, w.origin, w.trap||"", (w.parts||[]).flat().join(" "), (w.dialects||[]).flat().join(" ")].join(" "); }
+/* 사전에서 볼 범위: 단추를 누르면 고르는 창이 뜬다 */
+const dictScopes = () => { const n = f => WORDS.filter(f).length.toLocaleString(), S = DICT.meta && DICT.meta.stat; return [
+  ["dict","사전 전체", S ? S.words.toLocaleString() : "", "우리말샘에서 모은 말"],
+  ["all","이야기가 있는 말", n(() => 1), "어원과 그림 이야기가 함께 있는 말"],
+  ["story","깊이 읽기", n(w => STORIES[w.w]), "얽힌 역사를 길게 풀어 쓴 말"],
+  ["trap",COLS.trap, n(w => w.col === "trap"), "뜻을 자주 오해하는 말"],
+  ["change",COLS.change, n(w => w.col === "change"), "모양이나 뜻이 바뀌어 온 말"],
+  ["hidden",COLS.hidden, n(w => w.col === "hidden"), "순우리말 같지만 한자에서 온 말"],
+  ["dialect",COLS.dialect, n(w => w.col === "dialect"), "지역마다 다르게 부르는 말"],
+  ["place",COLS.place, n(w => w.col === "place"), "땅 이름에 담긴 이야기"],
+  ["hist","옛 기록", S ? S.history.toLocaleString() : "", "옛 책에 남은 모습이 있는 말"]]; };
+let sheetFrom = null;
+function closeSheet(){ const b = $("#dscope"); if (!b) return; b.remove(); if (sheetFrom && sheetFrom.isConnected) sheetFrom.focus(); sheetFrom = null; }
+function openScope(btn){
+  closeSheet(); sheetFrom = btn;
+  const b = document.createElement("div"); b.id = "dscope"; b.className = "sheetbg";
+  b.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="사전에서 볼 범위 고르기"><div class="sheet-h"><b>무엇을 볼까요?</b><button class="iconbtn" data-x aria-label="닫기"><span aria-hidden="true">✕</span></button></div>
+    <div class="sheet-l">${dictScopes().map(([k, l, c, d]) => `<button class="scope ${state.col===k?"on":""}" data-sc="${k}" ${state.col===k?'aria-current="true"':""}><span><b>${esc(l)}</b><i>${esc(d)}</i></span><em>${c}</em></button>`).join("")}</div></div>`;
+  b.onclick = e => { const t = e.target.closest("[data-sc]"); if (t) { state.col = t.dataset.sc; closeSheet(); render(); } else if (e.target === b || e.target.closest("[data-x]")) closeSheet(); };
+  b.onkeydown = e => { if (e.key === "Escape") return closeSheet(); if (e.key !== "Tab") return;
+    const f = [...b.querySelectorAll("button")], z = f[f.length-1]; if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); f[0].focus(); } };
+  document.body.appendChild(b); (b.querySelector(".scope.on") || b.querySelector("button")).focus();
+}
 function viewDict(){
-  const chips = [["dict", DICT.meta ? `사전 전체 ${DICT.meta.stat.words.toLocaleString()}` : "사전 전체"],["all",`이야기가 있는 말 ${WORDS.length}`],["toon","그림 이야기"],["story","깊이 읽기"],...Object.entries(COLS),["hist", DICT.meta ? `옛 기록 ${DICT.meta.stat.history.toLocaleString()}` : "옛 기록"]];
+  const scope = dictScopes().find(x => x[0] === state.col) || dictScopes()[0];
   let body = "";
   if (state.col === "dict" && !state.q) {
     body = DICT.meta
@@ -862,7 +904,9 @@ function viewDict(){
   return `<div class="page">
     <div class="search">
       <label>${ic("search", 20)}<input id="q" type="search" placeholder="단어, 한자, 뜻으로 찾기" value="${esc(state.q)}" aria-label="단어 검색" autocomplete="off"></label>
-      <div class="hscroll">${chips.map(([k, l]) => `<button class="chip ${state.col===k?"on":""}" data-col="${k}">${esc(l)}</button>`).join("")}</div>
+      <div class="dbar"><button class="chip on dsel" data-scope aria-haspopup="dialog"><span>${esc(scope[1])}</span>${ic("down", 14)}</button>
+        <button class="chip" data-go="#/idiom">속담·관용구</button><button class="chip" data-go="#/roots">뿌리 엮기</button><button class="chip" data-go="#/fun">요즘 말</button></div>
+      <p class="dnow"><b>${esc(scope[1])}</b>${scope[2] ? ` ${scope[2]}개` : ""} · ${esc(scope[3])}</p>
     </div>
     <div id="dlist" style="display:flex;flex-direction:column;gap:8px">${body}</div>
   </div>`;
@@ -956,13 +1000,10 @@ const TOON_EX = {all:"이야기 찾기 (예: 고양이)", word:"단어 찾기 (�
 function viewToonList(){
   const tab = TOON_TABS.some(t => t[0] === state.tt) ? state.tt : "all";
   const has = WORDS.filter(w => WT.has(w.w)), inTab = (w, t) => t === "all" || toonKind(w) === t;
-  const toons = has.filter(w => inTab(w, tab)).map(w => ({w, i: WORDS.indexOf(w) + (WT.isNew && WT.isNew(w.w) ? 1e4 : 0) - (w.one ? 5e3 : 0)})).sort((a, b) => b.i - a.i);   // 최근에 추가된 이야기 먼저, 한 장 그림은 그 뒤
-  const pic = tab === "place" || tab === "say" || tab === "four";   // 그림 카드로 보이는 탭
-  const card = ({w, i}) => pic
-    ? `<button class="tcard tpic" data-n="${esc(w.w + " " + w.short)}" data-i="${i}" data-go="#/toon/${encodeURIComponent(w.w)}"><span class="tpart" data-cv="${esc(w.w)}"></span><span class="tpb"><span class="w">${esc(w.w)}</span><span class="s">${esc(tab === "place" ? w.short.split(/에 있는|에 각각|에 걸쳐|의 옛|지역의| 사이|에 있던/)[0] : hookOf(w))}</span></span><span class="tc">${w.one ? "한 장" : "여러 컷"}</span></button>`
-    : `<button class="tcard tmini" data-n="${esc(w.w)}" data-i="${i}" data-go="#/toon/${encodeURIComponent(w.w)}">
-      <div class="w">${esc(w.w)}</div><div class="s">${esc(w.short.length > 32 ? w.short.slice(0, 30) + "…" : w.short)}</div><span class="tc">${esc(tab === "all" ? (toonKind(w) === "say" ? (/관용/.test(w.type) ? "관용어" : "속담") : KIND_L[toonKind(w)]) : CERT[w.certainty])}</span></button>`;
-  if (pic) requestAnimationFrame(fillCovers);
+  const toons = has.filter(w => inTab(w, tab)).map(w => ({w, i: WORDS.indexOf(w) + (WT.isNew && WT.isNew(w.w) ? 1e4 : 0) - (w.one ? 5e3 : 0) + lateOf(w)})).sort((a, b) => b.i - a.i);   // 최근에 추가된 이야기 먼저, 한 장 그림은 그 뒤
+  const badge = w => { const k = toonKind(w); return tab === "all" ? (k === "say" ? (/관용/.test(w.type) ? "관용어" : "속담") : KIND_L[k]) : tab === "word" ? CERT[w.certainty] : w.one ? "한 장" : "여러 컷"; };
+  const card = ({w, i}) => `<button class="tcard tpic" data-n="${esc(w.w + " " + w.short)}" data-i="${i}" data-go="#/toon/${encodeURIComponent(w.w)}"><span class="tpart" data-cv="${esc(w.w)}"></span><span class="tpb"><span class="w">${esc(w.w)}</span><span class="s">${esc(subOf(w))}</span></span><span class="tc">${esc(badge(w))}</span></button>`;
+  requestAnimationFrame(fillCovers);
   return `<div class="page">
     <div class="sec-h"><h2>${TOON_HEAD[tab]}</h2><small>${toons.length}편</small></div>
     <div class="cf-modes ttabs">${TOON_TABS.map(([k, l]) => `<button class="${k === tab ? "on" : ""}" aria-pressed="${k === tab}" onclick="toonTab('${k}')">${l}<b>${has.filter(w => inTab(w, k)).length}</b></button>`).join("")}</div>
@@ -973,6 +1014,9 @@ function viewToonList(){
   </div>`;
 }
 /* 카드의 한 줄 궁금증. 없으면 뜻의 앞부분 */
+const LATE = ["할머니","옥수수","부추","감기","시발점","일절 / 일체","결재 / 결제","우천 시","사흘","금일"];   // 말은 예전부터 있었고 이야기는 나중에 붙은 것(뒤가 더 최근)
+const lateOf = w => (LATE.indexOf(w.w) + 1) * 2e4;
+const subOf = w => w.col === "place" ? w.short.split(/에 있는|에 각각|에 걸쳐|의 옛|지역의| 사이|에 있던/)[0] : hookOf(w);
 const hookOf = w => (typeof HOOKS !== "undefined" && HOOKS[w.w]) || (w.col === "place" ? `${w.w}, 왜 이런 이름이 붙었을까?` : w.short.length > 34 ? w.short.slice(0, 32) + "…" : w.short);
 const nextQ = w => (typeof HOOKS !== "undefined" && HOOKS[w.w]) || (w.col === "place" ? hookOf(w) : `‘${w.w}’, 어디서 온 말일까?`);
 /* 이어서 볼 이야기 셋: 관련된 말 → 같은 갈래 → 다른 갈래. 안 본 것 먼저 */
@@ -1081,7 +1125,7 @@ function renderDictList(){
 function bind(root){
   root.querySelectorAll("[data-go]").forEach(el => el.onclick = () => go(el.dataset.go));
   root.querySelectorAll("[data-back]").forEach(el => el.onclick = () => history.length > 1 ? history.back() : go("#/home"));
-  root.querySelectorAll("[data-col]").forEach(el => el.onclick = () => { state.col = el.dataset.col; render(); });
+  root.querySelectorAll("[data-scope]").forEach(el => el.onclick = () => openScope(el));
   root.querySelectorAll("[data-toggle]").forEach(el => el.onclick = () => { const t = document.getElementById(el.dataset.toggle); const open = t.style.display === "none"; t.style.display = open ? "block" : "none"; el.textContent = open ? "옛 용례 접기" : "세기별 옛 용례 보기"; });
   root.querySelectorAll("[data-lookup]").forEach(el => el.onclick = async () => {
     const w = el.dataset.lookup; if (findWord(w)) return go(`#/w/${encodeURIComponent(w)}`);
