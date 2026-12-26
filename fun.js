@@ -8,11 +8,211 @@
      flag: caution = 쓰임 주의, slang = 비속어에서 온 말.
    · 쓰지 않았으면 좋겠는 말: 오늘의 카드·퀴즈에는 절대 나오지 않음. 찾아본 사람만 봄.
    · 오늘의 속담: 우리말샘 속담·관용구 중 자주 쓰는 표현(128개, idioms.js COMMON과 같은 목록).
-   업데이트: 월 1회, 3~5개. 마지막 갱신 2026-12-23.
+   업데이트: 월 1회, 3~5개. 마지막 갱신 2026-12-26.
    ═══════════════════════════════════════════════════════════ */
 const FUN = {
   updated: "2026-12",
   slang: [
+{
+"w": "슬세권",
+"parts": "슬리퍼 + 역세권의 '세권'",
+"mean": "슬리퍼를 끌고 나가도 될 만큼 가까운 곳에 가게나 편의 시설이 모여 있는 동네.",
+"year": "2018년 무렵",
+"state": "now",
+"flag": "",
+"note": "",
+"dict": true,
+"abbr": false
+},
+{
+"w": "영끌",
+"parts": "영혼까지 끌어모음",
+"mean": "가진 것을 있는 대로 다 끌어모으는 것. 집이나 주식을 사려고 돈을 최대한 모으는 일을 말할 때 많이 쓴다.",
+"year": "2020년 무렵",
+"state": "now",
+"flag": "",
+"note": "",
+"dict": true,
+"abbr": true
+},
+{
+"w": "넵무새",
+"parts": "넵 + 앵무새",
+"mean": "윗사람 말에 앵무새처럼 '넵'만 되풀이하는 사람.",
+"year": "2019년 무렵",
+"state": "now",
+"flag": "caution",
+"note": "스스로를 두고 우스개로 말할 때는 가볍지만, 남에게 쓰면 자기 생각이 없다고 깎아내리는 말이 돼요.",
+"dict": true,
+"abbr": false
+},
+{
+"w": "가잼비",
+"parts": "가격 대비 재미의 비율",
+"mean": "값에 견주어 얼마나 재미있는지 따지는 것. '가성비'를 본떠 만든 말이다.",
+"year": "2019년 무렵",
+"state": "now",
+"flag": "",
+"note": "",
+"dict": true,
+"abbr": true
+},
+{
+"w": "하차감",
+"parts": "하차(下車) + 승차감의 '감'",
+"mean": "차에서 내릴 때 남들의 눈길에서 느끼는 뿌듯함. 탈 때의 느낌인 '승차감'을 뒤집어 만든 말이다.",
+"year": "2015년 무렵부터",
+"state": "now",
+"flag": "",
+"note": "",
+"dict": true,
+"abbr": false
+},
+{
+"w": "대환장 파티",
+"parts": "대(大) + 환장 + 파티",
+"mean": "정신이 하나도 없을 만큼 온통 뒤죽박죽인 상황.",
+"year": "2018년 무렵",
+"state": "now",
+"flag": "",
+"note": "",
+"dict": true,
+"abbr": false
+},
+{
+"w": "대대익선",
+"parts": "다다익선(多多益善)에서 '많을 다(多)'를 '큰 대(大)'로 바꾼 말",
+"mean": "크면 클수록 더 좋다는 말. 텔레비전 화면 크기를 이야기할 때 자주 보인다.",
+"year": "2000년대 중반부터",
+"state": "now",
+"flag": "",
+"note": "",
+"dict": true,
+"abbr": false
+},
+{
+"w": "바짓바람",
+"parts": "바지 + 바람. '치맛바람'에 빗댄 말",
+"mean": "아이 교육에 아버지가 유난스럽게 나서는 일.",
+"year": "2000년대부터",
+"state": "now",
+"flag": "",
+"note": "",
+"dict": true,
+"abbr": false
+},
+{
+"w": "퇴튜던트",
+"parts": "퇴근 + 스튜던트(student)",
+"mean": "퇴근한 뒤에 학생처럼 다시 공부하는 직장인.",
+"year": "2018년 무렵",
+"state": "now",
+"flag": "",
+"note": "",
+"dict": true,
+"abbr": false
+},
+{
+"w": "드까알",
+"parts": "드라마는 까 봐야 안다",
+"mean": "드라마가 인기를 끌지 어떨지는 방송이 나가 봐야 안다는 말.",
+"year": "2017년 무렵",
+"state": "now",
+"flag": "",
+"note": "",
+"dict": true,
+"abbr": true
+},
+{
+"w": "야잘잘",
+"parts": "야구는 잘하는 사람이 잘한다",
+"mean": "잠깐 부진해도 잘하던 선수가 결국 다시 잘한다는 말. 또는 그런 선수.",
+"year": "2010년대 중반부터",
+"state": "now",
+"flag": "",
+"note": "",
+"dict": true,
+"abbr": true
+},
+{
+"w": "추캉스",
+"parts": "추석 + 바캉스",
+"mean": "추석 연휴에 떠나는 휴가.",
+"year": "2010년대 중반부터",
+"state": "now",
+"flag": "",
+"note": "",
+"dict": true,
+"abbr": false
+},
+{
+"w": "늦캉스",
+"parts": "늦다 + 바캉스",
+"mean": "사람이 몰리는 철을 피해 느지막이 떠나는 휴가.",
+"year": "2018년 무렵",
+"state": "now",
+"flag": "",
+"note": "",
+"dict": true,
+"abbr": false
+},
+{
+"w": "마세권",
+"parts": "마라 + 역세권의 '세권'",
+"mean": "마라탕 같은 마라 요리를 파는 가게가 가까운 동네.",
+"year": "2019년 무렵",
+"state": "now",
+"flag": "",
+"note": "",
+"dict": true,
+"abbr": false
+},
+{
+"w": "소확횡",
+"parts": "작지만 확실한 횡령. '소확행'을 비튼 말",
+"mean": "회사 비품을 몰래 챙겨 쓰는 일을 우스개로 이르는 말.",
+"year": "2018년 무렵",
+"state": "now",
+"flag": "caution",
+"note": "우스개로 하는 말이지만, 실제로 회사 물건을 가져가면 잘못이에요.",
+"dict": true,
+"abbr": true
+},
+{
+"w": "떡락하다",
+"parts": "떡 + 급락하다의 '락하다'",
+"mean": "값이나 순위가 갑자기 뚝 떨어지다.",
+"year": "2018년 무렵",
+"state": "now",
+"flag": "caution",
+"note": "우리말샘에도 속된 말로 실려 있어요. 점잖은 자리에서는 '급락하다'라고 해요.",
+"dict": true,
+"abbr": false
+},
+{
+"w": "술톤",
+"parts": "술 + 톤(tone)",
+"mean": "술에 취한 것처럼 붉어진 얼굴빛.",
+"year": "2019년 무렵",
+"state": "now",
+"flag": "caution",
+"note": "남의 얼굴빛을 두고 하는 말이라 듣는 사람이 싫어할 수 있어요.",
+"dict": true,
+"abbr": false,
+"quiet": true
+},
+{
+"w": "맥믈리에",
+"parts": "맥주 + 소믈리에",
+"mean": "맥주를 잘 알고 맛을 잘 가려내는 사람.",
+"year": "2018년 무렵",
+"state": "now",
+"flag": "",
+"note": "",
+"dict": true,
+"abbr": false,
+"quiet": true
+},
 {
 "w": "갓생",
 "parts": "갓(god) + 생(生, 인생)",
@@ -43,7 +243,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "",
-"dict": null,
+"dict": true,
 "abbr": true
 },
 {
@@ -65,7 +265,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "",
-"dict": null,
+"dict": true,
 "abbr": true
 },
 {
@@ -175,7 +375,7 @@ const FUN = {
 "state": "now",
 "flag": "caution",
 "note": "앞에 붙는 강조의 '개-'는 격식 없는 말이라 어른이나 공식 자리에서는 피하는 게 좋아요. 이 '개-'가 어디서 왔는지는 여러 설이 있어요.",
-"dict": null,
+"dict": true,
 "abbr": false
 },
 {
@@ -197,7 +397,7 @@ const FUN = {
 "state": "past",
 "flag": "",
 "note": "",
-"dict": null,
+"dict": true,
 "abbr": true
 },
 {
@@ -208,7 +408,7 @@ const FUN = {
 "state": "past",
 "flag": "",
 "note": "",
-"dict": null,
+"dict": true,
 "abbr": true
 },
 {
@@ -340,7 +540,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "",
-"dict": null,
+"dict": true,
 "abbr": true
 },
 {
@@ -351,7 +551,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "",
-"dict": null,
+"dict": true,
 "abbr": true
 },
 {
@@ -373,7 +573,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "",
-"dict": null,
+"dict": true,
 "abbr": false
 },
 {
@@ -395,7 +595,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "",
-"dict": null,
+"dict": true,
 "abbr": true
 },
 {
@@ -417,7 +617,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "두 낱말의 앞뒤를 잘라 붙인 말이에요.",
-"dict": null,
+"dict": true,
 "abbr": false
 },
 {
@@ -428,7 +628,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "",
-"dict": null,
+"dict": true,
 "abbr": true
 },
 {
@@ -439,7 +639,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "'공식 발표'라는 말에 '뇌'를 붙여 뜻을 뒤집은 말이에요.",
-"dict": null,
+"dict": true,
 "abbr": false
 },
 {
@@ -450,7 +650,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "글자 모양이 닮은 것을 이용한 말놀이예요. 우리말샘의 '댕댕이'는 덩굴풀 이름으로, 다른 말이에요.",
-"dict": null,
+"dict": true,
 "abbr": false
 },
 {
@@ -461,7 +661,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "'고인 물은 썩는다'는 말이 떠오르듯, 오래된 사람끼리만 어울린다는 뜻으로 쓰일 때도 있어요.",
-"dict": null,
+"dict": true,
 "abbr": false
 },
 {
@@ -472,7 +672,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "영어 '섬싱'은 '어떤 것'이라는 뜻이에요. '무언가 있는 사이'라는 느낌이 담겼어요.",
-"dict": null,
+"dict": true,
 "abbr": false
 },
 {
@@ -505,7 +705,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "",
-"dict": null,
+"dict": true,
 "abbr": false
 },
 {
@@ -516,7 +716,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "",
-"dict": null,
+"dict": true,
 "abbr": false
 },
 {
@@ -527,7 +727,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "우리말샘에는 '취준생'이 실려 있어요.",
-"dict": null,
+"dict": true,
 "abbr": false
 },
 {
@@ -549,7 +749,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "여기서 '칼'은 '칼같이 정확하게'라는 뜻이에요. 우리말샘에는 '칼퇴근'이 실려 있어요.",
-"dict": null,
+"dict": true,
 "abbr": false
 },
 {
@@ -582,7 +782,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "",
-"dict": null,
+"dict": true,
 "abbr": false
 },
 {
@@ -593,7 +793,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "'네'는 딱딱하고 '넹'은 가벼워 보여서 '넵'을 고른다는 직장인의 마음이 담겼어요.",
-"dict": null,
+"dict": true,
 "abbr": false
 },
 {
@@ -604,7 +804,7 @@ const FUN = {
 "state": "now",
 "flag": "",
 "note": "",
-"dict": null,
+"dict": true,
 "abbr": false
 },
 {
@@ -637,7 +837,7 @@ const FUN = {
 "state": "now",
 "flag": "caution",
 "note": "남을 탓하는 말이고, '공주'라는 말에 성별 고정관념도 섞여 있어요. \"검색하면 나와요\"라고 말해 주는 편이 부드러워요.",
-"dict": null,
+"dict": true,
 "abbr": false
 },
 {
@@ -648,7 +848,7 @@ const FUN = {
 "state": "now",
 "flag": "caution",
 "note": "장애를 가벼운 비유로 쓰는 말이라 불편하게 느끼는 사람이 있어요. '선택이 어렵다', '잘 못 고르겠다'로 바꿔 말할 수 있어요.",
-"dict": null,
+"dict": true,
 "abbr": false
 },
 {
@@ -706,7 +906,7 @@ const FUN = {
 "state": "past",
 "flag": "",
 "note": "",
-"dict": null,
+"dict": true,
 "abbr": true
 },
 {
@@ -717,7 +917,7 @@ const FUN = {
 "state": "past",
 "flag": "",
 "note": "",
-"dict": null,
+"dict": true,
 "abbr": true
 },
 {
@@ -728,7 +928,7 @@ const FUN = {
 "state": "past",
 "flag": "",
 "note": "",
-"dict": null,
+"dict": true,
 "abbr": true
 },
 {
@@ -739,7 +939,7 @@ const FUN = {
 "state": "past",
 "flag": "caution",
 "note": "스스로를 '아싸'라고 할 때는 가볍지만, 남에게 쓰면 따돌리는 말로 들릴 수 있어요.",
-"dict": null,
+"dict": true,
 "abbr": false
 }
 ],

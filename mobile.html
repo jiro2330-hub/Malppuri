@@ -442,12 +442,14 @@
   .thnote .cf-btn{margin:0;flex:1}
   @media (min-width:700px){.thmenu{--appw:760px} .daily.d1{flex-direction:row;min-height:210px} .daily.d1 .cover{flex:0 0 44%;height:auto} .d1in{flex:1;padding:22px 24px;justify-content:center}}
   @media (min-width:1100px){.thmenu{--appw:1080px}}
+  /* 파일을 받는 동안 빈 화면 대신 보이는 안내. 첫 화면이 그려지면 사라진다 */
+  .boot{margin:0;padding:38vh 20px 0;text-align:center;font-size:1rem;opacity:.7}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top" id="top"></header>
-  <main id="view"></main>
+  <main id="view"><p class="boot" role="status">말뿌리를 여는 중이에요…</p></main>
   <nav class="tabs" id="tabs" aria-label="주요 메뉴"></nav>
   <div class="thmenu" id="thMenu" role="menu" aria-label="화면 밝기" hidden></div>
 </div>
@@ -770,7 +772,7 @@ function viewFun(sel){
       <div class="fins"><span class="lbl2">대신 이렇게</span> ${esc(a.instead)}</div></div>`;
   const list = tab === "avoid" ? F.avoid.map(acard).join("") : (tab === "past" ? past : now).map(card).join("");
   return `<div class="page">
-    <div class="cf-head"><h2>재미로 보는 요즘 말</h2><p>요즘 자주 보이는 신조어와 줄임말을 재미로 풀어 봐요. 사전에 없는 말이 많아서 짜임 풀이와 뜻은 말뿌리가 직접 썼어요.</p></div>
+    <div class="cf-head"><h2>재미로 보는 요즘 말</h2><p>요즘 자주 보이는 신조어와 줄임말을 재미로 풀어 봐요. 짜임 풀이와 뜻은 말뿌리가 쉬운 말로 직접 썼어요.</p></div>
     <div class="hscroll"><button class="chip ${tab==="now"?"on":""}" data-fun="now">요즘 말 ${now.length}</button><button class="chip ${tab==="past"?"on":""}" data-fun="past">한때 유행 ${past.length}</button><button class="chip ${tab==="avoid"?"on":""}" data-fun="avoid">쓰지 않았으면 좋겠는 말 ${F.avoid.length}</button></div>
     ${tab === "avoid" ? `<div class="card fnoteall">남을 깎아내리는 말이에요. 뜻을 알아야 왜 상처가 되는지도 알 수 있어서 실어 두었어요. 이 칸의 말은 오늘의 카드나 퀴즈에는 나오지 않아요.</div>` : ""}
     ${list}
