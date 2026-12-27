@@ -10,6 +10,8 @@
 <script>
 /* 주간·야간 화면: 첫 그림 전에 정한다(깜빡임 방지). 저장 키 mp-theme = system | light | dark (학습 기록 백업에는 넣지 않음)
    예전부터 쓰던 사람(malppuri- 기록이 있음)은 어두운 화면을 유지하고 한 번 안내한다. */
+/* 처음 온 사람인지: 다른 파일이 기록을 만들기 전에 살핀다 */
+try{ window.MP_NEW=!localStorage.getItem("mp-tour"); for(var mi=0;mi<localStorage.length;mi++) if((localStorage.key(mi)||"").indexOf("malppuri-")===0) window.MP_NEW=false; }catch(e){ window.MP_NEW=false; }
 (function(){ var k="mp-theme", v=null, D=document.documentElement, mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
   try{ v=localStorage.getItem(k);
     if(!v){ var old=false; for(var i=0;i<localStorage.length;i++) if((localStorage.key(i)||"").indexOf("malppuri-")===0) old=true;
@@ -349,6 +351,7 @@
   .tw-ok{display:inline-block;line-height:1.5;white-space:nowrap;padding:2px 5px;border-radius:8px;background:rgba(200,255,58,.18)}.tw-ok s{color:var(--coral);font-size:.75rem}.tw-ok b{color:var(--lime)}.tw-ok.lost{background:rgba(255,107,87,.16)}
   .tl-msg{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:3;box-shadow:0 0 0 1px var(--line2),0 6px 18px rgba(0,0,0,.28);min-height:64px;margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--card2);font-size:.6875rem;line-height:1.7;color:var(--ink2);word-break:keep-all}.tl-box .cf-btn:disabled{opacity:.55}
   .tl-note{display:block;width:100%;margin-top:10px;padding:12px 14px;border:1px solid var(--line2);border-radius:14px;background:none;color:var(--ink);font-size:.6875rem;font-weight:700;text-align:left;word-break:keep-all}
+  .tl-top b small{display:block;margin-bottom:2px}.pl-games.tl-sc button:nth-child(8) em{background:#cfe6a8;color:#2a2030}
   .tl-why{display:grid;gap:8px;margin-top:14px}.tl-why>div{padding:10px 14px;border-radius:14px;background:var(--card2);font-size:.75rem}.tl-why s{color:var(--coral);margin-right:4px}.tl-why b{color:var(--lime)}.tl-why p{margin:4px 0 0;font-size:.6875rem;line-height:1.65;color:var(--ink2);word-break:keep-all}.tl-why .lost{box-shadow:inset 0 0 0 1.5px var(--coral)}
   @media (min-width:700px){.tl-list{grid-template-columns:repeat(4,1fr)}}
   .cf-qfoot{flex-wrap:wrap}
@@ -551,6 +554,24 @@
   @media (min-width:700px){.thmenu{--appw:760px} .daily.d1{flex-direction:row;min-height:210px} .daily.d1 .cover{flex:0 0 44%;height:auto} .d1in{flex:1;padding:22px 24px;justify-content:center}}
   @media (min-width:1100px){.thmenu{--appw:1080px}}
   /* 파일을 받는 동안 빈 화면 대신 보이는 안내. 첫 화면이 그려지면 사라진다 */
+  .tourlnk{display:block;margin:6px auto 0;padding:12px 16px;font-size:.6875rem}
+  .tourbg{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;justify-content:center;overflow-y:auto;overscroll-behavior:contain}
+  .tour{width:100%;max-width:480px;min-height:100%;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom))}
+  .tr-top{display:flex;align-items:center;justify-content:space-between;min-height:44px}.tr-top .lnk{min-height:44px;padding:0 4px}
+  .tr-dots{display:flex;gap:6px}.tr-dots i{width:8px;height:8px;border-radius:4px;background:var(--line2)}.tr-dots .on{width:24px;background:var(--fillB)}
+  .tr-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:12px 0 18px;text-align:center}
+  .tr-body h2{margin:22px 0 8px;font-family:var(--display);font-weight:400;font-size:1.625rem;line-height:1.25;word-break:keep-all;outline:0}.tr-body>p{margin:0 auto;max-width:330px;font-size:.8125rem;line-height:1.7;color:var(--ink2);word-break:keep-all}
+  .tr-art{min-height:216px;display:flex;align-items:center;justify-content:center}
+  .tr-soil{position:relative;width:100%;height:250px;border-radius:26px;overflow:hidden;background:linear-gradient(#cdeaf7 0 56%,#a8754a 56% 74%,#8a5a34 74%)}.tr-soil .pl{position:absolute;left:50%;top:16px;width:170px;height:184px;margin-left:-85px}
+  .tr-soil i{position:absolute;font-style:normal;font-family:var(--display);font-size:.875rem;color:#fff3d6;background:rgba(42,32,48,.55);padding:4px 12px;border-radius:99px}.tr-soil i:nth-of-type(1){left:7%;top:67%}.tr-soil i:nth-of-type(2){right:8%;top:64%}.tr-soil i:nth-of-type(3){left:22%;top:81%}.tr-soil i:nth-of-type(4){right:22%;top:80%}
+  .tr-cvs{position:relative;width:100%;height:230px}.tr-cv{position:absolute;top:22px;left:50%;width:150px;height:184px;margin-left:-75px;border-radius:20px;overflow:hidden;border:3px solid #2a2030;background:#fff;color:#2a2030;box-shadow:0 8px 22px rgba(0,0,0,.25)}.tr-cv .cover{position:static;display:block;width:100%;height:138px;opacity:1;-webkit-mask:none;mask:none}.tr-cv .cover svg{display:block;width:100%;height:100%}.tr-cv b{display:block;padding-top:9px;font-family:var(--display);font-weight:400;font-size:1rem;text-align:center}
+  .tr-cv:nth-child(1){transform:translateX(-92px) rotate(-8deg) scale(.9)}.tr-cv:nth-child(3){transform:translateX(92px) rotate(8deg) scale(.9)}.tr-cv:nth-child(2){z-index:1;top:10px}
+  .tr-dic{width:100%;max-width:340px;text-align:left}.tr-q{display:flex;align-items:center;gap:10px;padding:14px 16px;border:2px solid var(--fillB);border-radius:18px;background:var(--card);font-size:.875rem}.tr-r{display:block;margin-top:10px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}.tr-r b{font-family:var(--display);font-weight:400;font-size:1.5rem;margin-right:10px}.tr-r s{color:var(--coral);font-size:.8125rem}.tr-r i{display:block;margin-top:6px;font-style:normal;font-size:.75rem;line-height:1.6;color:var(--ink2);word-break:keep-all}
+  .tr-quiz{width:100%;max-width:340px;padding:20px 18px;border:1px solid var(--line);border-radius:22px;background:var(--card)}.tr-quiz p{margin:0 0 14px;font-size:1rem}.tr-quiz p b{color:var(--lime)}.tr-quiz>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tr-quiz button{height:58px;border:1px solid var(--line2);border-radius:16px;background:var(--card2);color:var(--ink);font-family:var(--display);font-size:1.125rem}.tr-quiz .ok{background:var(--fill);color:var(--on);opacity:1}.tr-quiz .no{border-color:var(--coral);color:var(--coral);opacity:1}.tr-quiz em{display:block;min-height:40px;margin-top:12px;font-style:normal;font-size:.75rem;line-height:1.6;color:var(--ink2);word-break:keep-all}
+  .tr-go{width:100%;max-width:360px;display:grid;gap:10px}.tr-go button{min-height:66px;padding:12px 18px;border:1px solid var(--line2);border-radius:18px;background:var(--card);color:var(--ink);text-align:left}.tr-go button:first-child{background:var(--fill);border-color:var(--fillB);color:var(--on)}.tr-go b{display:block;font-size:.875rem}.tr-go i{font-style:normal;font-size:.6875rem;opacity:.75}
+  .tr-tabs{display:flex;justify-content:space-around;width:100%;max-width:340px;margin:20px auto 0;padding:9px 6px;border:1px solid var(--line);border-radius:18px;background:var(--card)}.tr-tabs span{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px;padding:5px 2px;border-radius:12px;font-size:.625rem;color:var(--ink3);opacity:.55}.tr-tabs .on{background:var(--fill);color:var(--on);opacity:1;font-weight:700}
+  .tr-foot{display:flex;gap:10px}.tr-foot .cf-btn{flex:1;height:52px;margin:0;font-size:.8125rem}.tr-foot .primary{flex:2}
+  @media (max-height:700px){.tr-art{min-height:170px}.tr-soil{height:200px}.tr-soil .pl{width:140px;height:152px;margin-left:-70px;top:10px}.tr-body h2{margin-top:14px;font-size:1.375rem}.tr-tabs{margin-top:14px}}
   .boot{margin:0;padding:38vh 20px 0;text-align:center;font-size:1rem;opacity:.7}
 </style>
 </head>
@@ -683,7 +704,7 @@ try { history.scrollRestoration = "manual"; } catch (e) {}
 window.addEventListener("scroll", () => { if (!restoring && location.hash === curHash) POS[curHash] = window.scrollY; }, {passive:true});
 ["touchstart","wheel"].forEach(t => window.addEventListener(t, () => { restoring = 0; }, {passive:true}));
 window.addEventListener("hashchange", async () => {
-  const y = navFwd ? 0 : (POS[location.hash] || 0), me = Date.now() + Math.random(); navFwd = false; curHash = location.hash; restoring = me; closeTheme(); closeSheet();
+  const y = navFwd ? 0 : (POS[location.hash] || 0), me = Date.now() + Math.random(); navFwd = false; curHash = location.hash; restoring = me; closeTheme(); closeSheet(); closeTour();
   await render(); window.scrollTo(0, 0);
   if (!y) { restoring = 0; return; }
   for (const ms of [0, 40, 60, 150, 300, 500]) { await new Promise(f => setTimeout(f, ms)); if (restoring !== me) return; window.scrollTo(0, y); }
@@ -851,11 +872,48 @@ function viewHome(){ requestAnimationFrame(fillCovers);
       <button class="card" data-go="#/roots"><b>뿌리로 엮어 보기</b><span>같은 한자 · 연표</span></button>
       <button class="card" data-go="#/fun"><b>요즘 말</b><span>재미로 보는 신조어</span></button>
     </div>
+    <button class="lnk tourlnk" data-tour="1">말뿌리 사용법 다시 보기</button>
     ${DICT.meta ? `<p class="credit">우리말샘 수집분 ${DICT.meta.stat.words.toLocaleString()}개 표제어 · ${esc(DICT.meta.stat.built)} 기준</p>` : ""}
   </div>`;
 }
 const themeNote = () => { try { return localStorage.getItem("mp-theme-note") ? `<div class="card thnote" id="thNote"><p><b>밝은 화면이 생겼어요.</b><br><span class="muted">위쪽 달 모양 단추에서 언제든 바꿀 수 있어요.</span></p><div><button class="cf-btn primary" data-thn="light">밝게 보기</button><button class="cf-btn" data-thn="dark">그대로 두기</button></div></div>` : ""; } catch (e) { return ""; } };
+/* ═════════ 처음 안내(튜토리얼) ═════════ */
+let tourAt = 0, tourFrom = null;
+const TOUR_TABS = [["dict","사전","book"],["toon","이야기","toon"],["home","홈","home"],["quiz","말놀이","quiz"],["saved","단어장","save"]];
+const tourTab = k => `<div class="tr-tabs" role="img" aria-label="아래쪽 ${TOUR_TABS.find(t => t[0] === k)[1]} 단추">${TOUR_TABS.map(([a, l, i]) => `<span class="${a === k ? "on" : ""}">${ic(i, 20)}${l}</span>`).join("")}</div>`;
+function tourPages(){
+  const n = WORDS.filter(w => WT.has(w.w)).length, dn = DICT.meta ? `${Math.floor(DICT.meta.stat.words / 1e4)}만 개가 넘는 낱말` : "아주 많은 낱말", {story} = todayCards();
+  const cv = w => `<span class="tr-cv">${WT.has(w) ? coverHTML(w, 1) : ""}<b>${esc(w)}</b></span>`;
+  return [
+    {t:"말에도 뿌리가 있어요", d:"날마다 쓰는 말은 어디에서 왔을까요?<br>말뿌리에서 하나씩 캐 봐요.", a:`<div class="tr-soil">${STUDY.plant(1)}<i>어처구니</i><i>시치미</i><i>며칠</i><i>햅쌀</i></div>`},
+    {t:"이야기로 만나요", d:`말이 생긴 사연을 그림 이야기 ${n}편으로 볼 수 있어요. 아래로 죽 내려 읽으면 돼요.`, a:`<div class="tr-cvs">${cv("각주구검")}${cv("시치미")}${cv("호가호위")}</div>`, k:"toon"},
+    {t:"궁금한 말은 찾아봐요", d:`${dn}의 뜻이 들어 있어요. 옛 모습과 사투리도 볼 수 있고, 헷갈리는 말은 짝으로 견줘 볼 수 있어요.`, a:`<div class="tr-dic"><span class="tr-q">${ic("search", 18)}설거지</span><span class="tr-r"><b>설거지</b><s>설겆이</s><i>옛말 ‘설겆다’가 사라져서 소리대로 적어요</i></span></div>`, k:"dict"},
+    {t:"놀면서 익혀요", d:"한 문제 풀어 볼까요?", a:`<div class="tr-quiz"><p>‘<b>사흘</b>’은 며칠일까요?</p><div><button data-tq="1">3일</button><button data-tq="0">4일</button></div><em role="status">말놀이에서는 하루 10문제씩 만나요</em></div>`, k:"quiz"},
+    {t:"이제 캐러 가 볼까요?", d:"담아 둔 말과 틀린 말은 단어장에 모여요. 이 안내는 홈 맨 아래에서 다시 볼 수 있어요.", a:`<div class="tr-go"><button data-tgo="${story ? `#/${WT.has(story.w) ? "toon" : "w"}/${encodeURIComponent(story.w)}` : "#/toon"}"><b>오늘의 이야기 읽기</b><i>${story ? esc(story.w) : "그림 이야기 고르기"}</i></button><button data-tgo="#/quiz/daily"><b>오늘의 뿌리 캐기</b><i>하루 10문제 말놀이</i></button><button data-tgo=""><b>천천히 둘러보기</b><i>홈으로 가요</i></button></div>`, k:"saved"}];
+}
+function closeTour(){ const b = $("#tour"); if (!b) return; b.remove(); document.body.style.overflow = ""; try { localStorage.setItem("mp-tour", "1"); } catch (e) {} window.MP_NEW = false; if (tourFrom && tourFrom.isConnected) tourFrom.focus(); tourFrom = null; }
+function openTour(from){
+  closeTour(); closeTheme(); tourAt = 0; tourFrom = from || null; const P = tourPages(), b = document.createElement("div"); b.id = "tour"; b.className = "tourbg"; document.body.style.overflow = "hidden";
+  const draw = focus => { const p = tourPages()[tourAt], last = tourAt === P.length - 1;
+    b.innerHTML = `<div class="tour" role="dialog" aria-modal="true" aria-label="말뿌리 사용법"><div class="tr-top"><span class="tr-dots" role="img" aria-label="${P.length}쪽 가운데 ${tourAt + 1}쪽">${P.map((x, i) => `<i class="${i === tourAt ? "on" : ""}"></i>`).join("")}</span><button class="lnk" data-tx="1">${last ? "닫기" : "건너뛰기"}</button></div>
+      <div class="tr-body"><div class="tr-art">${p.a}</div><h2 tabindex="-1">${p.t}</h2><p>${p.d}</p>${p.k ? tourTab(p.k) : ""}</div>
+      <div class="tr-foot">${tourAt ? `<button class="cf-btn" data-tn="-1">이전</button>` : ""}${last ? "" : `<button class="cf-btn primary" data-tn="1">${tourAt ? "다음" : "시작하기"}</button>`}</div></div>`;
+    if (focus) b.querySelector("h2").focus({preventScroll:true}); };
+  const move = d => { const n = tourAt + d; if (n < 0 || n >= P.length) return; tourAt = n; draw(true); };
+  b.onclick = e => { const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.tx) return closeTour();
+    if (t.dataset.tn) return move(+t.dataset.tn);
+    if (t.dataset.tgo !== undefined) { const h = t.dataset.tgo; tourFrom = null; closeTour(); return h ? go(h) : go("#/home"); }
+    if (t.dataset.tq !== undefined) { const ok = t.dataset.tq === "1"; b.querySelectorAll("[data-tq]").forEach(x => { x.disabled = true; x.classList.add(x.dataset.tq === "1" ? "ok" : x === t ? "no" : "off"); }); b.querySelector(".tr-quiz em").innerHTML = `<b>${ok ? "맞아요!" : "많이들 헷갈려요."}</b> 하루, 이틀, 사흘. 사흘은 3일이에요.`; const nx = b.querySelector('[data-tn="1"]'); if (nx) nx.focus({preventScroll:true}); } };
+  b.onkeydown = e => { if (e.key === "Escape") return closeTour(); if (e.key === "ArrowRight") return move(1); if (e.key === "ArrowLeft") return move(-1); if (e.key !== "Tab") return;
+    const f = [...b.querySelectorAll("button:not([disabled])")], a = f[0], z = f[f.length - 1]; if (e.shiftKey && (document.activeElement === a || document.activeElement.tagName === "H2")) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } };
+  let x0 = null, y0 = 0; b.addEventListener("touchstart", e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, {passive:true});
+  b.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.6) move(dx < 0 ? 1 : -1); }, {passive:true});
+  document.body.appendChild(b); draw(true);
+}
 function afterHome(){
+  document.querySelectorAll("[data-tour]").forEach(b => b.onclick = () => openTour(b));
+  if (window.MP_NEW && /^#?\/?(home)?$/.test(location.hash.replace("#/", ""))) { window.MP_NEW = false; openTour(); }
   document.querySelectorAll("[data-thn]").forEach(b => b.onclick = () => setTheme(b.dataset.thn));
   document.querySelectorAll("[data-hq]").forEach(b => b.onclick = () => {
     document.querySelectorAll("[data-hq]").forEach(x => { x.disabled = true; if (x.dataset.hq === "1") x.classList.add("ok"); });

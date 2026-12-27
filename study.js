@@ -211,7 +211,7 @@ const STUDY = (() => {
       return s.split(" ").map(w => { const m = w.match(/^(.*?)\u0001(\d+)\u0002(.*)$/); return m ? {pre:m[1], post:m[3], ...slots[+m[2]]} : {t:w}; }); });
     const ks = shuffle([...Array(n).keys()]).sort((x, y) => avoid.includes(x) - avoid.includes(y)).slice(0, 4);
     rows.forEach(r => r.forEach(w => { w.bad = w.a !== undefined && ks.includes(w.k); }));
-    return {i, w:t.w, rows, ks, found:[], life:3, msg:null, hint:-1, tried:[], over:false};
+    return {i, w:t.w, g:t.g || "", rows, ks, found:[], life:3, msg:null, hint:-1, tried:[], over:false};
   }
   const CATS = {short:["준","줄어든 말","돼, 봬요, 왠지의 비밀"], root:["뿌","뿌리가 보이는 말","며칠, 햅쌀, 수탉"], hanja:["漢","한자에서 온 말","희한하다, 일사불란"],
     sai:["ㅅ","사이에 낀 시옷","나뭇잎, 전셋집, 해님"], space:["띄","홀로 서는 말","띄울까, 붙일까"], pair:["짝","갈라진 짝말","맞히다와 맞추다"], loan:["외","물 건너온 말","로봇, 깁스, 앙코르"]};
@@ -221,7 +221,7 @@ const STUDY = (() => {
   function makeSp(id) {
     const r = spRow(id); if (!r) return null;
     const o = shuffle(r[6].map((t, k) => k)), a = r[6][r[7]], w = why(a);
-    return {id, type:"sp", kind:r[3] === "tale" ? "옛이야기 속 틀린 말" : CATS[r[3]][1], q:r[5], opts:o.map(k => r[6][k]), ans:o.indexOf(r[7]), explain:r[8], tip:r[9], ex:r[10], word:w, right:a};
+    return {id, type:"sp", kind:r[3] === "tale" ? "이야기 속 틀린 말" : CATS[r[3]][1], q:r[5], opts:o.map(k => r[6][k]), ans:o.indexOf(r[7]), explain:r[8], tip:r[9], ex:r[10], word:w, right:a};
   }
   function fromId(id) {
     if (id.startsWith("cf:")) return makeCfQ(id);
@@ -346,7 +346,7 @@ const STUDY = (() => {
     const st = {mode: first === "spell" || NAMES[first] ? first : "home", r: null};
     const taleNo = m => { const x = /^s_t(\d+)$/.exec(m || ""); return x ? +x[1] : -1; };
     if (first === "s_tale" || TL()[taleNo(first)]) st.mode = first;
-    const homeOf = m => taleNo(m) >= 0 ? "tale" : m.startsWith("s_") ? "spell" : ["due","weak","mine"].includes(m) ? "saved" : "home", BACK = {home:"말놀이 처음으로", spell:"맞춤법 처음으로", tale:"이야기 고르기", saved:"단어장으로"};
+    const homeOf = m => taleNo(m) >= 0 ? (TL()[taleNo(m)].g ? "spell" : "tale") : m.startsWith("s_") ? "spell" : ["due","weak","mine"].includes(m) ? "saved" : "home", BACK = {home:"말놀이 처음으로", spell:"맞춤법 처음으로", tale:"이야기 고르기", saved:"단어장으로"};
     const LIVES = 3, SEC = 15; let timer = 0;
     const stopTimer = () => { clearInterval(timer); timer = 0; };
     /* 시간은 문제가 보일 때만 흐른다(다른 앱에 다녀오면 멈춰 있음) */
@@ -415,24 +415,35 @@ const STUDY = (() => {
         <div class="pl-two">
           <button data-saved="1"><span>틀린 말</span><b>${nw}</b><i>${nw ? "단어장에 모아 두었어요" : "아직 없어요"}</i></button>
           <div><span>맞힌 문제</span><b>${got.toLocaleString()}</b><i>모두 ${all.toLocaleString()}문제</i><u><s style="width:${got / all * 100}%"></s></u></div></div>
-        ${TL().length ? `<button class="tl-card" data-st="s_tale"><span class="tl-doc" aria-hidden="true"><i>호랑이는 산에서</i><i><s>몇일</s>을 굶어</i><i>배가 고팠어요.</i><svg viewBox="0 0 60 60"><circle cx="25" cy="25" r="17" fill="rgba(255,255,255,.55)" stroke="#2a2030" stroke-width="5"/><path d="M38,38 L53,53" stroke="#2a2030" stroke-width="8" stroke-linecap="round"/></svg></span><span class="tl-t"><b>옛이야기 속 틀린 말 찾기</b><i>이야기를 읽으며 틀린 말 네 개를 찾아요</i><em>${taleDone() ? `${TL().length}편 가운데 ${taleDone()}편 해결` : `이야기 ${TL().length}편`}</em></span></button>` : ""}
+        ${TL().length ? `<button class="tl-card" data-st="s_tale"><span class="tl-doc" aria-hidden="true"><i>호랑이는 산에서</i><i><s>몇일</s>을 굶어</i><i>배가 고팠어요.</i><svg viewBox="0 0 60 60"><circle cx="25" cy="25" r="17" fill="rgba(255,255,255,.55)" stroke="#2a2030" stroke-width="5"/><path d="M38,38 L53,53" stroke="#2a2030" stroke-width="8" stroke-linecap="round"/></svg></span><span class="tl-t"><b>옛이야기 속 틀린 말 찾기</b><i>이야기를 읽으며 틀린 말 네 개를 찾아요</i><em>${taleDone() ? `${talesOf("").length}편 가운데 ${taleDone()}편 해결` : `이야기 ${talesOf("").length}편`}</em></span></button>` : ""}
         <h3 class="st-h">까닭별로 풀기</h3>
         <div class="pl-games sp">${Object.entries(CATS).map(([k, c]) => `<button data-st="s_${k}"><em>${c[0]}</em><b>${c[1]}</b><i>${c[2]}</i><small>${SP().filter(ofCat(k)).length}문제</small></button>`).join("")}
           <button data-mix="1"><em>찾</em><b>헷갈리는 말 찾기</b><i>사전에서 짝으로 견줘 봐요</i></button></div>
+        ${viewScenes()}
         <p class="st-note">규칙은 국립국어원 한글 맞춤법과 표준국어대사전을 따르고, 풀이는 말뿌리에서 직접 썼어요.</p>`;
     }
     /* ── 옛이야기 속 틀린 말 찾기 ── */
-    const taleDone = () => TL().filter((t, i) => S.tale[i]).length;
+    const talesOf = g => TL().map((t, i) => ({t, i})).filter(x => g === "*" ? x.t.g : (x.t.g || "") === g);   // "" 옛이야기, "*" 상황별 모두
+    const taleDone = (g = "") => talesOf(g).filter(x => S.tale[x.i]).length;
     const glass = n => `<span class="tl-gl" role="img" aria-label="돋보기 ${n}개">${[0, 1, 2].map(i => `<svg viewBox="0 0 24 24" class="${i < n ? "" : "off"}"><circle cx="10" cy="10" r="6.5"/><path d="M15,15 L21,21"/></svg>`).join("")}</span>`;
     function viewTales() {
       if (!TL().length) return `<div class="cf-qbox"><p>이야기를 받지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p><button class="cf-btn primary" data-reload="1">다시 받기</button></div>`;
-      const nx = nextTale(-1);
+      const nx = nextTale(-1, "");
       return `<div class="cf-head"><h2>틀린 말 찾기</h2><p>옛이야기를 읽다가 틀리게 적힌 말이 보이면 눌러요. 다시 하면 다른 곳이 틀려 나와요.</p></div>
         <button class="cf-btn primary tl-go" data-st="s_t${nx}">‘${esc(TL()[nx].w)}’ 읽기</button>
-        <div class="tl-list">${TL().map((t, i) => `<button data-st="s_t${i}"><span class="tl-pic" ${opt.hasToon && opt.hasToon(t.w) ? `data-cv="${esc(t.w)}"` : ""}></span><b>${esc(t.w)}</b>${S.tale[i] ? glass(S.tale[i]) : "<i>아직 안 읽음</i>"}</button>`).join("")}</div>
+        <div class="tl-list">${talesOf("").map(({t, i}) => `<button data-st="s_t${i}"><span class="tl-pic" ${opt.hasToon && opt.hasToon(t.w) ? `data-cv="${esc(t.w)}"` : ""}></span><b>${esc(t.w)}</b>${S.tale[i] ? glass(S.tale[i]) : "<i>아직 안 읽음</i>"}</button>`).join("")}</div>
         <p class="st-note">줄거리는 말뿌리의 이야기를 따랐고, 글과 대사는 새로 꾸몄어요.</p>`;
     }
-    function nextTale(i) { const n = TL().length; for (let k = 1; k <= n; k++) { const j = (i + k + n) % n; if (!S.tale[j]) return j; } return (i + 1) % n; }
+    /* 같은 묶음에서 아직 못 푼 다음 편. 상황별은 그 상황을 다 풀었으면 다음 상황으로 */
+    function nextTale(i, g) {
+      const L = talesOf(g).map(x => x.i), after = [...L.filter(j => j > i), ...L.filter(j => j <= i)], un = after.find(j => !S.tale[j] && j !== i);
+      if (un !== undefined) return un;
+      if (g && g !== "*") { const o = talesOf("*").map(x => x.i), a = [...o.filter(j => j > i), ...o.filter(j => j <= i)]; return a.find(j => !S.tale[j] && j !== i) ?? a[0]; }
+      return after[0];
+    }
+    const sceneOf = g => (window.SCENES || []).find(x => x[0] === g);
+    const viewScenes = () => !talesOf("*").length ? "" : `<h3 class="st-h">상황별 틀린 말 찾기</h3>
+        <div class="pl-games sp tl-sc">${SCENES.map(([g, c, l, s]) => { const n = talesOf(g).length, d = taleDone(g); return n ? `<button data-st="s_t${nextTale(-1, g)}"><em>${c}</em><b>${l}</b><i>${s}</i><small>${d ? `${n}편 가운데 ${d}편 해결` : `글 ${n}편`}</small></button>` : ""; }).join("")}</div>`;
     function viewTale(r) {
       const left = 4 - r.found.length, txt = (w, bad) => esc(w.pre + (bad ? w.b : w.a) + w.post);
       const word = (w, a, b) => {
@@ -441,14 +452,14 @@ const STUDY = (() => {
         const hit = r.found.includes(w.k);
         return hit || r.over ? `<span class="tw-ok${hit ? "" : " lost"}">${esc(w.pre)}<s>${esc(w.b)}</s> <b>${esc(w.a)}</b>${esc(w.post)}</span>` : `<button class="tw" data-tw="${a}.${b}">${txt(w, true)}</button>`; };
       const all = r.rows.flat().filter(w => w.bad), pic = r.over && opt.pic && opt.hasToon(r.w) ? opt.pic(r.w) : "";
-      return `<div class="pl-top tl-top">${glass(r.life)}<b>${esc(r.w)}</b><span class="tl-n" role="img" aria-label="네 개 가운데 ${r.found.length}개 찾음">${r.found.length} / 4</span></div>
+      return `<div class="pl-top tl-top">${glass(r.life)}<b>${r.g && sceneOf(r.g) ? `<small>${esc(sceneOf(r.g)[2])}</small>` : ""}${esc(r.w)}</b><span class="tl-n" role="img" aria-label="네 개 가운데 ${r.found.length}개 찾음">${r.found.length} / 4</span></div>
       <div class="cf-qbox tl-box">
         <div class="cf-qnum">${r.over ? (left ? `네 개 가운데 ${r.found.length}개를 찾았어요` : r.life === 3 ? "한 번도 안 틀리고 다 찾았어요!" : "모두 찾았어요!") : `틀린 말이 ${left}개 ${r.found.length ? "남았어요" : "숨어 있어요"}`}</div>
         <div class="tl-text">${r.rows.map((row, a) => `<p class="${r.hint === a && !r.over ? "hint" : ""}">${row.map((w, b) => word(w, a, b)).join(" ")}</p>`).join("")}</div>
         ${r.over ? `<div class="tl-why">${all.map(w => `<div class="${r.found.includes(w.k) ? "" : "lost"}"><s>${esc(w.b)}</s> <b>${esc(w.a)}</b><p>${esc(w.c)}</p></div>`).join("")}</div>
         ${left ? `<button class="tl-note" data-saved="1">못 찾은 말 ${left}개를 단어장의 ‘틀린 말’에 모아 두었어요 →</button>` : ""}
         ${pic ? `<div class="pl-fb"><button class="pl-pic" data-toon="${esc(r.w)}">${pic}<span>‘${esc(r.w)}’ 그림 이야기 보기</span></button></div>` : ""}
-        <div class="cf-qfoot"><button class="cf-btn" data-again="${st.mode}">다시 찾기</button><button class="cf-btn primary" data-st="s_t${nextTale(r.i)}">다음 이야기</button></div>`
+        <div class="cf-qfoot"><button class="cf-btn" data-again="${st.mode}">다시 찾기</button><button class="cf-btn primary" data-st="s_t${nextTale(r.i, r.g)}">${r.g ? "다음 글" : "다음 이야기"}</button></div>`
         : `<div class="tl-msg" role="status">${r.msg ? `<b class="${r.msg[0] ? "cf-good" : "cf-bad"}">${esc(r.msg[1])}</b> ${esc(r.msg[2])}` : "틀리게 적힌 말을 눌러 보세요. 맞는 말을 누르면 돋보기가 하나 줄어요."}</div>
         <div class="cf-qfoot"><button class="cf-btn" data-hint="1" ${r.life < 2 || r.hint >= 0 ? "disabled" : ""}>${r.hint >= 0 ? "색칠한 줄을 살펴봐요" : r.life < 2 ? "힌트를 쓸 돋보기가 없어요" : "힌트 보기 (돋보기 1개)"}</button></div>`}
       </div>`;
@@ -502,7 +513,8 @@ const STUDY = (() => {
       if (!r.items.length) return `<div class="cf-qbox"><p>${st.mode === "due" ? "오늘 다시 볼 문제가 없어요." : st.mode === "weak" ? "틀린 말이 없어요." : st.mode === "mine" ? "단어장에 넣은 말이 아직 없어요." : "문제를 만들 수 있는 단어가 아직 없어요."}</p><button class="cf-btn primary" data-st="home">${BACK[homeOf(st.mode)]}</button></div>`;
       if (r.n >= r.items.length) return viewEnd(r);
       const it = r.items[r.n], done = r.picked !== null, good = r.picked === it.ans, pic = done && it.word && opt.pic ? opt.pic(it.word) : "";
-      const kind = it.kind || NAMES[it.type] || NAMES[st.mode], sp = it.type === "sp", pair = done && sp && !it.word && opt.pair ? opt.pair(it.right) : null, long = !sp && it.type !== "cf" && it.type !== "old" && it.type !== "word" && it.type !== "hanja";
+      const mixed = !st.mode.startsWith("s_") || st.mode === "s_daily", hideKind = mixed && !done && (it.type === "sp" || it.type === "cf");   // 섞어 풀 때 갈래 이름은 답을 고른 뒤에(힌트가 되지 않게)
+      const kind = hideKind ? "맞춤법" : it.kind || NAMES[it.type] || NAMES[st.mode], sp = it.type === "sp", pair = done && sp && !it.word && opt.pair ? opt.pair(it.right) : null, long = !sp && it.type !== "cf" && it.type !== "old" && it.type !== "word" && it.type !== "hanja";
       return `<div class="pl-bar" role="img" aria-label="${r.items.length}문제 중 ${r.n + 1}번째"><i style="width:${(r.n + (done ? 1 : 0)) / r.items.length * 100}%"></i></div>
       <div class="cf-qbox">
         <div class="cf-qnum">${esc(kind)} · ${r.n + 1} / ${r.items.length}</div>
@@ -563,5 +575,5 @@ const STUDY = (() => {
     return rows ? `<details class="st-script"><summary>이야기 대사 글로 보기</summary><ol>${rows}</ol></details>` : "";
   }
 
-  return {record, enroll, seen, hasSeen: (kind, w) => !!S.seen[kind + ":" + w], dueCount: () => dueIds().length, dueRoot: () => dueIds().filter(x => !isSp(x) && !isCf(x)).length, daily, grow, loadSpell, loadTale, needSpell, wrongCount, wrongList, forget, keep: () => S.keep.slice(), keepList: () => S.keep.map(info).filter(Boolean), unkeep, streak, mount, toonScript, progressHTML};
+  return {record, enroll, seen, hasSeen: (kind, w) => !!S.seen[kind + ":" + w], dueCount: () => dueIds().length, dueRoot: () => dueIds().filter(x => !isSp(x) && !isCf(x)).length, daily, grow, plant, loadSpell, loadTale, needSpell, wrongCount, wrongList, forget, keep: () => S.keep.slice(), keepList: () => S.keep.map(info).filter(Boolean), unkeep, streak, mount, toonScript, progressHTML};
 })();
