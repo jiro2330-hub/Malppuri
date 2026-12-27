@@ -90,15 +90,22 @@ const STUDY = (() => {
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { S = null; }
   if (!S || typeof S !== "object") S = {};
-  S.box = S.box || {}; S.due = S.due || {}; S.seen = S.seen || {}; S.days = S.days || []; S.tally = S.tally || {ok:0, no:0}; S.last = S.last || {}; S.wrong = S.wrong || {}; S.log = S.log || {}; S.deep = S.deep || 0;
+  S.box = S.box || {}; S.due = S.due || {}; S.seen = S.seen || {}; S.days = S.days || []; S.tally = S.tally || {ok:0, no:0}; S.last = S.last || {}; S.wrong = S.wrong || {}; S.log = S.log || {}; S.deep = S.deep || 0; S.keep = S.keep || []; S.tale = S.tale || {};
+  if (!S.cfIn) {                       // 예전 ‘헷갈리는 말’ 퀴즈의 틀린 기록을 한 번 옮겨 온다
+    try { const o = JSON.parse(localStorage.getItem("malppuri-cf-wrong") || "{}"); Object.keys(o).forEach(k => { S.wrong["cf:" + k] = Math.max(S.wrong["cf:" + k] || 0, o[k] || 1); }); } catch(e) {}
+    S.cfIn = 1;
+  }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const markDay = () => { const t = today(); if (!S.days.includes(t)) { S.days.push(t); S.days = S.days.slice(-400); } };
 
   /* ── 기록 ── */
-  function record(id, ok) {
+  function mark(id, ok) {
     const b = ok ? Math.min((S.box[id] || 0) + (S.last[id] === today() ? 0 : 1), 5) || 1 : 1;   // 같은 날 거듭 맞혀도 한 단계만 오른다
     S.last[id] = today(); S.box[id] = b; S.due[id] = addDays(ok ? INT[b] : 1);
     if (!ok) S.wrong[id] = (S.wrong[id] || 0) + 1;
+  }
+  function record(id, ok) {
+    mark(id, ok);
     const g = S.log[today()] = S.log[today()] || [0, 0]; g[0]++; if (ok) g[1]++;
     const ks = Object.keys(S.log).sort(); while (ks.length > 120) delete S.log[ks.shift()];
     S.tally[ok ? "ok" : "no"]++; markDay(); save();
@@ -179,8 +186,46 @@ const STUDY = (() => {
     const order = shuffle(q[1].map((t, k) => k));
     return {id, type:"cf", q:q[0], opts:order.map(k => q[1][k]), ans:order.indexOf(q[2]), explain:`${c.key} ${c.root}`, cf:cid};
   }
+  /* ── 맞춤법 문제(spell.js, 말뿌리에서 직접 쓴 것): 맞춤법을 열 때만 받는다 ── */
+  const SP = () => typeof window !== "undefined" && window.SPELL || [];
+  let spWait = null;
+  const loadQuiz = () => SP().length ? Promise.resolve(true) : spWait || (spWait = new Promise(res => { const t = document.createElement("script"); t.src = "spell.js"; t.onload = () => res(true); t.onerror = () => { spWait = null; t.remove(); res(false); }; document.head.appendChild(t); }));
+  const loadSpell = () => Promise.all([loadQuiz(), loadTale()]).then(x => x[0]);
+  const isTl = id => id.startsWith("tl:"), isSp = id => id.startsWith("sp:") || isTl(id), isCf = id => id.startsWith("cf:");
+  let spIx = null; const spRow = id => { if (isTl(id)) return tlRow(id); if (!SP().length) return null; if (!spIx) spIx = new Map(SP().map(q => [q[0], q])); return spIx.get(id.slice(3)); };
+  /* ── 옛이야기 속 틀린 말 찾기(tale.js, 글은 말뿌리에서 직접 쓴 것) ── */
+  const TL = () => typeof window !== "undefined" && window.TALES || [];
+  let tlWait = null;
+  const loadTale = () => TL().length ? Promise.resolve(true) : tlWait || (tlWait = new Promise(res => { const t = document.createElement("script"); t.src = "tale.js"; t.onload = () => res(true); t.onerror = () => { tlWait = null; t.remove(); res(false); }; document.head.appendChild(t); }));
+  const SLOT = /\[([^\[\]|]+)\|([^\[\]|]+)\|((?:[^\[\]]|\[[^\]]*\])*)\]/g;
+  /* 옛이야기에서 놓친 말을 빈칸 문제로. id = "tl:<편>|<몇 번째 말>" */
+  function tlRow(id) {
+    const [i, k] = id.slice(3).split("|").map(Number), t = TL()[i]; if (!t) return null; let n = 0, hit = null, q = "";
+    for (const line of t.s) { q = line.replace(SLOT, (m, a, b, c) => { if (n++ !== k) return a; hit = [a, b, c]; return "( )"; }); if (hit) break; }
+    return hit && [id, id, "", "tale", 1, q, [hit[0], hit[1]], 0, hit[2], "", ""];
+  }
+  /* 글을 누를 수 있는 낱말로 나누고, 네 곳만 틀린 꼴로 바꾼다. 지난번에 안 나온 곳을 먼저 쓴다 */
+  function makeTale(i, avoid = []) {
+    const t = TL()[i]; if (!t) return null; let n = 0;
+    const rows = t.s.map(line => { const slots = []; const s = line.replace(SLOT, (m, a, b, c) => { slots.push({a, b, c, k:n++}); return `\u0001${slots.length - 1}\u0002`; });
+      return s.split(" ").map(w => { const m = w.match(/^(.*?)\u0001(\d+)\u0002(.*)$/); return m ? {pre:m[1], post:m[3], ...slots[+m[2]]} : {t:w}; }); });
+    const ks = shuffle([...Array(n).keys()]).sort((x, y) => avoid.includes(x) - avoid.includes(y)).slice(0, 4);
+    rows.forEach(r => r.forEach(w => { w.bad = w.a !== undefined && ks.includes(w.k); }));
+    return {i, w:t.w, rows, ks, found:[], life:3, msg:null, hint:-1, tried:[], over:false};
+  }
+  const CATS = {short:["준","줄어든 말","돼, 봬요, 왠지의 비밀"], root:["뿌","뿌리가 보이는 말","며칠, 햅쌀, 수탉"], hanja:["漢","한자에서 온 말","희한하다, 일사불란"],
+    sai:["ㅅ","사이에 낀 시옷","나뭇잎, 전셋집, 해님"], space:["띄","홀로 서는 말","띄울까, 붙일까"], pair:["짝","갈라진 짝말","맞히다와 맞추다"], loan:["외","물 건너온 말","로봇, 깁스, 앙코르"]};
+  const ofCat = k => q => q[3] === k;
+  let whyIx = null;                   // ‘왜 이렇게 쓸까?’: 바른말과 똑같은 이야기나 짝 카드가 있을 때만
+  const why = a => { if (!whyIx) { whyIx = new Map(); W().forEach(w => w.w.split(/\s*\/\s*/).forEach(x => whyIx.set(x, w.w))); } return whyIx.get(a) || ""; };
+  function makeSp(id) {
+    const r = spRow(id); if (!r) return null;
+    const o = shuffle(r[6].map((t, k) => k)), a = r[6][r[7]], w = why(a);
+    return {id, type:"sp", kind:r[3] === "tale" ? "옛이야기 속 틀린 말" : CATS[r[3]][1], q:r[5], opts:o.map(k => r[6][k]), ans:o.indexOf(r[7]), explain:r[8], tip:r[9], ex:r[10], word:w, right:a};
+  }
   function fromId(id) {
     if (id.startsWith("cf:")) return makeCfQ(id);
+    if (isSp(id)) return makeSp(id);
     if (id.startsWith("f:")) return makeFact(+id.slice(2)) || null;
     const m = id.match(/^w:(.+):(\w+)$/); if (!m) return null;
     const w = W().find(x => x.w === m[1]); if (!w || !TYPES[m[2]]) return null;
@@ -189,7 +234,23 @@ const STUDY = (() => {
   function round(mode) {
     if (mode === "due") return shuffle(dueIds()).slice(0, 20).map(fromId).filter(Boolean);
     if (mode === "cf") return shuffle(CF().flatMap(c => c.quiz.map((q, i) => `cf:${c.id}|${i}`))).slice(0, 10).map(makeCfQ).filter(Boolean);
-    if (mode === "weak") return weak().slice(0, 10).map(x => fromId(x.id));
+    if (mode === "weak") return shuffle(weak().slice(0, 20)).slice(0, 10).map(x => fromId(x.id));
+    if (mode === "mine") {             // 단어장에 넣은 말로
+      const ts = ["meaning","old","hanja","trap","root","word"], ws = (mineIds || []).map(n => W().find(w => w.w === n)).filter(Boolean).map(w => { const t = shuffle(ts.filter(t => TYPES[t].ok(w)))[0]; return t && `w:${w.w}:${t}`; }).filter(Boolean);
+      return shuffle([...ws, ...S.keep]).slice(0, 10).map(fromId);
+    }
+    if (mode.startsWith("s_")) {
+      const used = new Set(), out = [], put = q => { if (!q || used.has(q[1]) || out.length >= 10) return false; used.add(q[1]); out.push(isTl(String(q[0])) ? q[0] : "sp:" + q[0]); return true; };
+      const pool = f => fresh(SP().filter(f).map(q => "sp:" + q[0])).map(spRow);
+      if (mode === "s_daily") {
+        const cf = []; shuffle(dueIds().filter(x => isSp(x) || isCf(x))).slice(0, 4).forEach(x => isCf(x) ? cf.push(x) : put(spRow(x)));
+        const pools = {}; for (const c of ["short","root","hanja","sai","space","pair","loan","root","short","pair","hanja","sai"]) { const p = pools[c] = pools[c] || pool(ofCat(c)); if (out.length + cf.length >= 10) break; while (p.length && !put(p.shift())); }
+        return shuffle([...out, ...cf]).map(fromId);
+      }
+      const p = pool(ofCat(mode.slice(2))); p.forEach(put);
+      for (const q of p) if (out.length < 10 && !out.includes("sp:" + q[0])) out.push("sp:" + q[0]);   // 규칙 묶음이 적은 갈래는 다른 예문으로 채운다
+      return shuffle(out).map(fromId);
+    }
     if (mode === "deep") {            // 끝없이: 유형을 번갈아, 같은 말은 한 번만
       const used = new Set(), out = [], T = ["old","fact","hanja","word","trap","old","hanja","fact","word"];
       const pools = Object.fromEntries([...new Set(T)].map(t => [t, t === "fact" ? shuffle(FACTS.map((f, i) => `f:${i}`)) : shuffle(W().filter(TYPES[t].ok).map(w => `w:${w.w}:${t}`))]));
@@ -199,7 +260,7 @@ const STUDY = (() => {
     if (mode === "fact") return fresh(FACTS.map((f, i) => `f:${i}`)).slice(0, 10).map(fromId);
     if (mode === "daily") {
       const used = new Set(), out = [], put = q => { if (!q) return false; const k = q.word || q.id; if (used.has(k)) return false; used.add(k); out.push(q); return true; };
-      shuffle(dueIds()).map(fromId).forEach(q => { if (out.length < 4) put(q); });
+      shuffle(dueIds().filter(x => !isSp(x) && !isCf(x))).map(fromId).forEach(q => { if (out.length < 4) put(q); });
       for (const t of ["fact","old","hanja","trap","root","fact","old","hanja","meaning","trap","fact","old","hanja"]) {
         if (out.length >= 10) break;
         for (const id of fresh(t === "fact" ? FACTS.map((f, i) => `f:${i}`) : W().filter(TYPES[t].ok).map(w => `w:${w.w}:${t}`))) if (put(fromId(id))) break;
@@ -212,19 +273,20 @@ const STUDY = (() => {
   const fresh = ids => shuffle(ids).sort((a, b) => (S.last[a] || S.due[a] ? 1 : 0) - (S.last[b] || S.due[b] ? 1 : 0) || String(S.last[a] || "").localeCompare(String(S.last[b] || "")));
 
   /* ── 오늘의 뿌리 캐기: 하루에 한 묶음, 나갔다 와도 이어서 ── */
-  function daily() { const d = S.daily; return d && d.d === today() && d.ids.length && d.n ? {n:d.n, total:d.ids.length, ok:d.ok, done:d.n >= d.ids.length} : null; }
-  function openDaily() {
-    let d = S.daily;
-    if (!d || d.d !== today() || !d.ids.length) { const items = round("daily"); d = S.daily = {d:today(), ids:items.map(x => x.id), n:0, ok:0, miss:[], marks:[]}; save(); return {items, n:0, score:0, picked:null, miss:[], marks:[], daily:true}; }
+  const DAYS = {daily:"daily", s_daily:"sday"};
+  function daily(m = "daily") { const d = S[DAYS[m]]; return d && d.d === today() && d.ids.length && d.n ? {n:d.n, total:d.ids.length, ok:d.ok, done:d.n >= d.ids.length} : null; }
+  function openDaily(m = "daily") {
+    const K = DAYS[m]; let d = S[K];
+    if (!d || d.d !== today() || !d.ids.length) { const items = round(m).filter(Boolean); d = S[K] = {d:today(), ids:items.map(x => x.id), n:0, ok:0, miss:[], marks:[]}; save(); return {items, n:0, score:0, picked:null, miss:[], marks:[], daily:K}; }
     const items = d.ids.map(fromId).map(q => q || makeFact(0));
-    return {items, n:d.n, score:d.ok, picked:null, miss:d.miss.slice(), marks:(d.marks || []).slice(), daily:true};
+    return {items, n:d.n, score:d.ok, picked:null, miss:d.miss.slice(), marks:(d.marks || []).slice(), daily:K};
   }
   /* ── 뿌리내린 말: 날을 두고 세 번 맞힌 말 ── */
   const GROW = [[0,"씨앗"],[3,"새싹"],[15,"어린나무"],[50,"큰 나무"],[120,"아름드리나무"]];
-  const wordOf = id => id.startsWith("f:") ? (FACTS[+id.slice(2)] || [])[0] : id.startsWith("cf:") ? id.split("|")[0] : id.split(":")[1];
+  const wordOf = id => isSp(id) ? "" : id.startsWith("f:") ? (FACTS[+id.slice(2)] || [])[0] : id.startsWith("cf:") ? id.split("|")[0] : id.split(":")[1];
   const rooted = () => new Set(Object.keys(S.box).filter(id => S.box[id] >= 3).map(wordOf).filter(Boolean)).size;
   /* 자주 틀리는 말: 아직 뿌리내리지 못한 것만, 많이 틀린 순 */
-  function weak() { return Object.keys(S.wrong).filter(id => (S.box[id] || 0) < 3).map(id => ({id, w:wordOf(id), n:S.wrong[id]})).filter(x => x.w && fromId(x.id)).sort((a, b) => b.n - a.n || String(S.last[b.id]).localeCompare(String(S.last[a.id]))); }
+  function weak() { return Object.keys(S.wrong).filter(id => (S.box[id] || 0) < 3).map(id => ({id, w:wordOf(id), n:S.wrong[id]})).filter(x => fromId(x.id)).sort((a, b) => b.n - a.n || String(S.last[b.id]).localeCompare(String(S.last[a.id]))); }
   /* 놀이 달력: 최근 5주(월~일) */
   function calHTML() {
     const t = new Date(), dow = (t.getDay() + 6) % 7, set = new Set(S.days), cells = [];
@@ -278,10 +340,13 @@ const STUDY = (() => {
   /* ── 화면 ── */
   function mount(el, opt = {}) {
     const PLAY = [["fact","?!","진짜일까, 설일까","떠도는 유래의 정체를 밝혀요"],["old","옛","옛말 맞히기","몇백 년 전 말은 지금의 무엇?"],["hanja","漢","한자 뿌리 찾기","말 속에 숨은 뜻을 골라요"],["trap","!","함정 피하기","금일, 사흘… 속기 쉬운 말"]];
-    const EASY = [["meaning","단어 → 뜻"],["word","뜻 → 단어"],["root","뿌리 고르기"],["cf","헷갈리는 말"]];
-    const NAMES = {daily:"오늘의 뿌리 캐기", due:"다시 보기", deep:"뿌리 깊이 내리기", weak:"자주 틀리는 말", ...Object.fromEntries([...PLAY.map(p => [p[0], p[2]]), ...EASY])};
+    const EASY = [["meaning","단어 → 뜻"],["word","뜻 → 단어"],["root","뿌리 고르기"]];
+    const NAMES = {daily:"오늘의 뿌리 캐기", due:"다시 보기", deep:"뿌리 깊이 내리기", weak:"틀린 말 다시 풀기", mine:"넣은 말로 풀기", cf:"헷갈리는 말", s_daily:"오늘의 맞춤법", ...Object.fromEntries(Object.entries(CATS).map(([k, c]) => ["s_" + k, c[1]])), ...Object.fromEntries([...PLAY.map(p => [p[0], p[2]]), ...EASY])};
     const first = opt.start === "mix" ? "daily" : opt.start;
-    const st = {mode: first && (NAMES[first]) ? first : "home", r: null};
+    const st = {mode: first === "spell" || NAMES[first] ? first : "home", r: null};
+    const taleNo = m => { const x = /^s_t(\d+)$/.exec(m || ""); return x ? +x[1] : -1; };
+    if (first === "s_tale" || TL()[taleNo(first)]) st.mode = first;
+    const homeOf = m => taleNo(m) >= 0 ? "tale" : m.startsWith("s_") ? "spell" : ["due","weak","mine"].includes(m) ? "saved" : "home", BACK = {home:"말놀이 처음으로", spell:"맞춤법 처음으로", tale:"이야기 고르기", saved:"단어장으로"};
     const LIVES = 3, SEC = 15; let timer = 0;
     const stopTimer = () => { clearInterval(timer); timer = 0; };
     /* 시간은 문제가 보일 때만 흐른다(다른 앱에 다녀오면 멈춰 있음) */
@@ -301,7 +366,7 @@ const STUDY = (() => {
       const ok = k === it.ans; r.picked = k; r.marks.push(ok ? 1 : 0); if (ok) r.score++; else r.miss.push(it.id);
       if (r.deep && !ok) r.life--;
       if (r.deep && r.score > S.deep) { S.deep = r.score; r.best = true; }
-      if (r.daily) Object.assign(S.daily, {n:r.n + 1, ok:r.score, miss:r.miss.slice(), marks:r.marks.slice()});
+      if (r.daily) Object.assign(S[r.daily], {n:r.n + 1, ok:r.score, miss:r.miss.slice(), marks:r.marks.slice()});
       if (k >= 0) record(it.id, ok); else { markDay(); save(); }          // 시간이 다 된 것은 틀린 말로 적지 않는다
       render();
       if (r.deep && ok) { const n = r.n; setTimeout(() => { if (el.isConnected && st.r === r && r.n === n) next(); }, 1300); return; }
@@ -317,28 +382,90 @@ const STUDY = (() => {
     }
     function start(mode, again) {
       stopTimer(); st.mode = mode;
+      if (mode === "s_tale") { st.r = null; return render(); }
+      if (taleNo(mode) >= 0) { const i = taleNo(mode); st.r = !again && TK && TK.i === i && (!TK.over || TK.away) ? TK : makeTale(i, TK && TK.i === i ? TK.ks : []); TK = st.r; TK.away = false; return render(); }
       if (mode === "deep") { st.r = {items:round("deep"), n:0, score:0, picked:null, miss:[], marks:[], deep:true, life:LIVES, left:SEC * 1000, over:false}; st.g0 = grow().i; KEEP = null; return render(); }
-      st.r = mode === "daily" ? openDaily() : (!again && KEEP && KEEP.mode === mode && KEEP.r.n < KEEP.r.items.length && KEEP.r.n + (KEEP.r.picked === null ? 0 : 1) > 0) ? KEEP.r : {items: round(mode).filter(Boolean), n:0, score:0, picked:null, miss:[], marks:[]};
-      st.g0 = grow().i; if (mode !== "daily") KEEP = {mode, r:st.r}; render();
+      st.r = DAYS[mode] ? openDaily(mode) : (!again && KEEP && KEEP.mode === mode && KEEP.r.n < KEEP.r.items.length && KEEP.r.n + (KEEP.r.picked === null ? 0 : 1) > 0) ? KEEP.r : {items: round(mode).filter(Boolean), n:0, score:0, picked:null, miss:[], marks:[]};
+      st.g0 = grow().i; if (!DAYS[mode]) KEEP = {mode, r:st.r}; render();
     }
     function viewHome() {
-      const due = dueIds().length, d = daily(), g = grow(), k = streak(), wk = weak();
+      const due = dueIds().filter(x => !isSp(x) && !isCf(x)).length, d = daily(), g = grow(), k = streak(), nw = wrongCount();
       return `<button class="pl-day" data-st="daily"><span class="pl-t"><em>${k ? `${k}일째 이어 가는 중` : "하루 10문제"}</em><b>오늘의 뿌리 캐기</b>
             <i>${!d ? (due ? `다시 볼 말 ${Math.min(due, 4)}개와 새 문제를 섞었어요` : "여러 놀이에서 골고루 골랐어요") : d.done ? `오늘은 다 캤어요. ${d.total}개 가운데 ${d.ok}개 정답!` : `${d.n}개까지 풀었어요. 이어서 해요`}</i>
             <span class="pl-go">${!d ? "캐러 가기" : d.done ? "결과 다시 보기" : `이어서 하기 ${d.n} / ${d.total}`}</span></span>${plant(g.i)}</button>
         <div class="pl-two">
-          <button data-st="due" ${due ? "" : "disabled"}><span>다시 볼 말</span><b>${due}</b><i>${due ? "오늘 다시 만날 차례예요" : "지금은 없어요"}</i></button>
+          <button data-saved="1"><span>틀린 말</span><b>${nw}</b><i>${nw ? "단어장에 모아 두었어요" : "아직 없어요"}</i></button>
           <div><span>뿌리내린 말</span><b>${g.n}</b><i>${g.next ? `${g.left}개 더 모으면 ${g.next}` : "다 자랐어요"}</i><u><s style="width:${g.pct}%"></s></u></div></div>
         <button class="pl-deep" data-st="deep">${soil(Math.min(S.deep, 3))}<span><b>뿌리 깊이 내리기</b><i>15초 안에 답하고, 세 번 틀리면 끝나요</i><em>${S.deep ? `내 기록 ${S.deep}m · ${layer(S.deep)[1]}` : "첫 기록에 도전!"}</em></span></button>
         <h3 class="st-h">골라서 놀기</h3>
         <div class="pl-games">${PLAY.map(([m, c, l, s]) => `<button data-st="${m}"><em>${c}</em><b>${l}</b><i>${s}</i></button>`).join("")}</div>
         <h3 class="st-h">가볍게 한 판</h3>
         <div class="st-modes">${EASY.map(([m, l]) => `<button data-st="${m}">${l}</button>`).join("")}</div>
-        ${wk.length ? `<h3 class="st-h">자주 틀리는 말</h3><div class="pl-weak"><div>${wk.filter((x, i) => wk.findIndex(y => y.w === x.w) === i && opt.hasToon && opt.hasToon(x.w)).slice(0, 8).map(x => `<button class="chip" data-toon="${esc(x.w)}">${esc(x.w)}<small>${x.n}번</small></button>`).join("")}</div><button class="cf-btn primary" data-st="weak">이 말들만 다시 풀기</button></div>` : ""}
         <h3 class="st-h">놀이 달력</h3>${calHTML()}
         <h3 class="st-h">나의 기록</h3>${progressHTML()}
         <p class="st-note">날을 두고 세 번 맞힌 말은 ‘뿌리내린 말’이 돼요. 기록은 이 기기의 브라우저에만 저장됩니다.</p>`;
     }
+    /* ── 맞춤법 탭 ── */
+    function viewSpell() {
+      if (!SP().length) return `<div class="cf-qbox"><p>맞춤법 문제를 받지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p><button class="cf-btn primary" data-reload="1">다시 받기</button></div>`;
+      const d = daily("s_daily"), due = dueIds().filter(x => isSp(x) || isCf(x)).length, nw = wrongCount(), all = SP().length, got = SP().filter(q => (S.box["sp:" + q[0]] || 0) > 0 && !(S.wrong["sp:" + q[0]] && S.box["sp:" + q[0]] < 2)).length;
+      return `<button class="pl-day sp" data-st="s_daily"><span class="pl-t"><em>하루 10문제</em><b>오늘의 맞춤법</b>
+            <i>${!d ? (due ? `다시 볼 문제 ${Math.min(due, 4)}개와 새 문제를 섞었어요` : "일곱 가지 까닭에서 골고루 골랐어요") : d.done ? `오늘은 다 했어요. ${d.total}개 가운데 ${d.ok}개 정답!` : `${d.n}개까지 풀었어요. 이어서 해요`}</i>
+            <span class="pl-go">${!d ? "풀러 가기" : d.done ? "결과 다시 보기" : `이어서 하기 ${d.n} / ${d.total}`}</span></span><span class="sp-ox" aria-hidden="true"><s>되요</s><b>돼요</b></span></button>
+        <div class="pl-two">
+          <button data-saved="1"><span>틀린 말</span><b>${nw}</b><i>${nw ? "단어장에 모아 두었어요" : "아직 없어요"}</i></button>
+          <div><span>맞힌 문제</span><b>${got.toLocaleString()}</b><i>모두 ${all.toLocaleString()}문제</i><u><s style="width:${got / all * 100}%"></s></u></div></div>
+        ${TL().length ? `<button class="tl-card" data-st="s_tale"><span class="tl-doc" aria-hidden="true"><i>호랑이는 산에서</i><i><s>몇일</s>을 굶어</i><i>배가 고팠어요.</i><svg viewBox="0 0 60 60"><circle cx="25" cy="25" r="17" fill="rgba(255,255,255,.55)" stroke="#2a2030" stroke-width="5"/><path d="M38,38 L53,53" stroke="#2a2030" stroke-width="8" stroke-linecap="round"/></svg></span><span class="tl-t"><b>옛이야기 속 틀린 말 찾기</b><i>이야기를 읽으며 틀린 말 네 개를 찾아요</i><em>${taleDone() ? `${TL().length}편 가운데 ${taleDone()}편 해결` : `이야기 ${TL().length}편`}</em></span></button>` : ""}
+        <h3 class="st-h">까닭별로 풀기</h3>
+        <div class="pl-games sp">${Object.entries(CATS).map(([k, c]) => `<button data-st="s_${k}"><em>${c[0]}</em><b>${c[1]}</b><i>${c[2]}</i><small>${SP().filter(ofCat(k)).length}문제</small></button>`).join("")}
+          <button data-mix="1"><em>찾</em><b>헷갈리는 말 찾기</b><i>사전에서 짝으로 견줘 봐요</i></button></div>
+        <p class="st-note">규칙은 국립국어원 한글 맞춤법과 표준국어대사전을 따르고, 풀이는 말뿌리에서 직접 썼어요.</p>`;
+    }
+    /* ── 옛이야기 속 틀린 말 찾기 ── */
+    const taleDone = () => TL().filter((t, i) => S.tale[i]).length;
+    const glass = n => `<span class="tl-gl" role="img" aria-label="돋보기 ${n}개">${[0, 1, 2].map(i => `<svg viewBox="0 0 24 24" class="${i < n ? "" : "off"}"><circle cx="10" cy="10" r="6.5"/><path d="M15,15 L21,21"/></svg>`).join("")}</span>`;
+    function viewTales() {
+      if (!TL().length) return `<div class="cf-qbox"><p>이야기를 받지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p><button class="cf-btn primary" data-reload="1">다시 받기</button></div>`;
+      const nx = nextTale(-1);
+      return `<div class="cf-head"><h2>틀린 말 찾기</h2><p>옛이야기를 읽다가 틀리게 적힌 말이 보이면 눌러요. 다시 하면 다른 곳이 틀려 나와요.</p></div>
+        <button class="cf-btn primary tl-go" data-st="s_t${nx}">‘${esc(TL()[nx].w)}’ 읽기</button>
+        <div class="tl-list">${TL().map((t, i) => `<button data-st="s_t${i}"><span class="tl-pic" ${opt.hasToon && opt.hasToon(t.w) ? `data-cv="${esc(t.w)}"` : ""}></span><b>${esc(t.w)}</b>${S.tale[i] ? glass(S.tale[i]) : "<i>아직 안 읽음</i>"}</button>`).join("")}</div>
+        <p class="st-note">줄거리는 말뿌리의 이야기를 따랐고, 글과 대사는 새로 꾸몄어요.</p>`;
+    }
+    function nextTale(i) { const n = TL().length; for (let k = 1; k <= n; k++) { const j = (i + k + n) % n; if (!S.tale[j]) return j; } return (i + 1) % n; }
+    function viewTale(r) {
+      const left = 4 - r.found.length, txt = (w, bad) => esc(w.pre + (bad ? w.b : w.a) + w.post);
+      const word = (w, a, b) => {
+        if (w.a === undefined) return `<button class="tw${r.tried.includes(a + "." + b) ? " miss" : ""}" data-tw="${a}.${b}" ${r.over ? "disabled" : ""}>${esc(w.t)}</button>`;
+        if (!w.bad) return `<button class="tw${r.tried.includes(a + "." + b) ? " miss" : ""}" data-tw="${a}.${b}" ${r.over ? "disabled" : ""}>${txt(w, false)}</button>`;
+        const hit = r.found.includes(w.k);
+        return hit || r.over ? `<span class="tw-ok${hit ? "" : " lost"}">${esc(w.pre)}<s>${esc(w.b)}</s> <b>${esc(w.a)}</b>${esc(w.post)}</span>` : `<button class="tw" data-tw="${a}.${b}">${txt(w, true)}</button>`; };
+      const all = r.rows.flat().filter(w => w.bad), pic = r.over && opt.pic && opt.hasToon(r.w) ? opt.pic(r.w) : "";
+      return `<div class="pl-top tl-top">${glass(r.life)}<b>${esc(r.w)}</b><span class="tl-n" role="img" aria-label="네 개 가운데 ${r.found.length}개 찾음">${r.found.length} / 4</span></div>
+      <div class="cf-qbox tl-box">
+        <div class="cf-qnum">${r.over ? (left ? `네 개 가운데 ${r.found.length}개를 찾았어요` : r.life === 3 ? "한 번도 안 틀리고 다 찾았어요!" : "모두 찾았어요!") : `틀린 말이 ${left}개 ${r.found.length ? "남았어요" : "숨어 있어요"}`}</div>
+        <div class="tl-text">${r.rows.map((row, a) => `<p class="${r.hint === a && !r.over ? "hint" : ""}">${row.map((w, b) => word(w, a, b)).join(" ")}</p>`).join("")}</div>
+        ${r.over ? `<div class="tl-why">${all.map(w => `<div class="${r.found.includes(w.k) ? "" : "lost"}"><s>${esc(w.b)}</s> <b>${esc(w.a)}</b><p>${esc(w.c)}</p></div>`).join("")}</div>
+        ${left ? `<button class="tl-note" data-saved="1">못 찾은 말 ${left}개를 단어장의 ‘틀린 말’에 모아 두었어요 →</button>` : ""}
+        ${pic ? `<div class="pl-fb"><button class="pl-pic" data-toon="${esc(r.w)}">${pic}<span>‘${esc(r.w)}’ 그림 이야기 보기</span></button></div>` : ""}
+        <div class="cf-qfoot"><button class="cf-btn" data-again="${st.mode}">다시 찾기</button><button class="cf-btn primary" data-st="s_t${nextTale(r.i)}">다음 이야기</button></div>`
+        : `<div class="tl-msg" role="status">${r.msg ? `<b class="${r.msg[0] ? "cf-good" : "cf-bad"}">${esc(r.msg[1])}</b> ${esc(r.msg[2])}` : "틀리게 적힌 말을 눌러 보세요. 맞는 말을 누르면 돋보기가 하나 줄어요."}</div>
+        <div class="cf-qfoot"><button class="cf-btn" data-hint="1" ${r.life < 2 || r.hint >= 0 ? "disabled" : ""}>${r.hint >= 0 ? "색칠한 줄을 살펴봐요" : r.life < 2 ? "힌트를 쓸 돋보기가 없어요" : "힌트 보기 (돋보기 1개)"}</button></div>`}
+      </div>`;
+    }
+    function tapWord(key) {
+      const r = st.r; if (!r || r.over || r.tried.includes(key)) return; const [a, b] = key.split(".").map(Number), w = r.rows[a][b];
+      const g = S.log[today()] = S.log[today()] || [0, 0]; g[0]++;
+      if (w.bad) { r.found.push(w.k); const id = `tl:${r.i}|${w.k}`; if (S.wrong[id]) mark(id, true); g[1]++; S.tally.ok++; if (r.hint === a) r.hint = -1; r.msg = [1, `${w.b} → ${w.a}`, w.c]; }
+      else { r.life--; r.tried.push(key); S.tally.no++; r.msg = [0, "앗, 바르게 적힌 말이에요.", `‘${(w.a === undefined ? w.t : w.pre + w.a + w.post).replace(/[“”‘’.,!?]/g, "")}’ 그대로가 맞아요.`]; }
+      endTale(r);
+    }
+    function endTale(r) {
+      if (r.found.length === 4) { r.over = true; S.tale[r.i] = Math.max(S.tale[r.i] || 0, r.life); } else if (r.life <= 0) { r.over = true; r.ks.filter(k => !r.found.includes(k)).forEach(k => mark(`tl:${r.i}|${k}`, false)); }
+      markDay(); save(); render();
+      if (r.over && opt.scroll) { const e = el.querySelector(".tl-why"); if (e) { const y = e.getBoundingClientRect(); if (y.top > innerHeight - 220) window.scrollBy({top:y.top - innerHeight + 320, behavior:"smooth"}); } }
+    }
+    function useHint() { const r = st.r; if (r.over || r.life < 2 || r.hint >= 0) return; r.life--; r.hint = r.rows.findIndex(row => row.some(w => w.bad && !r.found.includes(w.k))); r.msg = [1, "힌트!", "색칠한 줄에 틀린 말이 있어요."]; render(); }
     function viewDeepEnd(r) {
       const l = layer(r.score), nx = LAYER.find(x => x[0] > r.score), miss = [...new Set(r.miss.map(wordOf))].filter(w => w && opt.onToon && opt.hasToon(w));
       return `<div class="cf-qbox cf-end pl-end">${soil(r.score, r.score < 5)}
@@ -367,43 +494,60 @@ const STUDY = (() => {
         <div class="cf-score">${n}문제 중 ${r.score}개 정답</div>
         <p>${g.i > st.g0 ? `<b>‘${g.name}’로 자랐어요!</b><br>` : ""}${r.score === n ? "모두 맞혔어요! 뿌리가 튼튼해요." : r.score * 2 < n ? "괜찮아요. 틀린 말은 내일 다시 만나요." : "틀린 말은 내일, 맞힌 말은 며칠 뒤에 다시 만나요."}</p>
         ${miss.length ? `<div class="pl-miss"><span>놓친 말의 이야기</span><div>${miss.map(w => `<button class="chip" data-toon="${esc(w)}">${esc(w)}</button>`).join("")}</div></div>` : ""}
-        <div class="cf-qfoot"><button class="cf-btn" data-share="1">결과 나누기</button><button class="cf-btn primary" data-${st.mode === "daily" || (st.mode === "due" && !dueIds().length) ? 'st="home"' : `again="${st.mode}"`}>${st.mode === "daily" ? "다른 놀이 하러 가기" : st.mode === "due" && !dueIds().length ? "말놀이 처음으로" : "한 판 더"}</button></div></div>`;
+        <div class="cf-qfoot"><button class="cf-btn" data-share="1">결과 나누기</button><button class="cf-btn primary" data-${DAYS[st.mode] || (st.mode === "due" && !dueIds().length) ? 'st="home"' : `again="${st.mode}"`}>${st.mode === "daily" ? "다른 놀이 하러 가기" : st.mode === "s_daily" ? "까닭별로 더 풀기" : st.mode === "due" && !dueIds().length ? "단어장으로" : "한 판 더"}</button></div></div>`;
     }
     function viewQuiz() {
       const r = st.r;
       if (r.deep) return viewDeep(r);
-      if (!r.items.length) return `<div class="cf-qbox"><p>${st.mode === "due" ? "오늘 다시 볼 문제가 없어요." : "문제를 만들 수 있는 단어가 아직 없어요."}</p><button class="cf-btn primary" data-st="home">처음으로</button></div>`;
+      if (!r.items.length) return `<div class="cf-qbox"><p>${st.mode === "due" ? "오늘 다시 볼 문제가 없어요." : st.mode === "weak" ? "틀린 말이 없어요." : st.mode === "mine" ? "단어장에 넣은 말이 아직 없어요." : "문제를 만들 수 있는 단어가 아직 없어요."}</p><button class="cf-btn primary" data-st="home">${BACK[homeOf(st.mode)]}</button></div>`;
       if (r.n >= r.items.length) return viewEnd(r);
       const it = r.items[r.n], done = r.picked !== null, good = r.picked === it.ans, pic = done && it.word && opt.pic ? opt.pic(it.word) : "";
-      const kind = NAMES[it.type] || NAMES[st.mode], long = it.type !== "cf" && it.type !== "old" && it.type !== "word" && it.type !== "hanja";
+      const kind = it.kind || NAMES[it.type] || NAMES[st.mode], sp = it.type === "sp", pair = done && sp && !it.word && opt.pair ? opt.pair(it.right) : null, long = !sp && it.type !== "cf" && it.type !== "old" && it.type !== "word" && it.type !== "hanja";
       return `<div class="pl-bar" role="img" aria-label="${r.items.length}문제 중 ${r.n + 1}번째"><i style="width:${(r.n + (done ? 1 : 0)) / r.items.length * 100}%"></i></div>
       <div class="cf-qbox">
         <div class="cf-qnum">${esc(kind)} · ${r.n + 1} / ${r.items.length}</div>
         ${it.type === "fact" ? `<div class="pl-say"><b>${esc(it.word)}</b><p>${esc(it.q)}</p></div>` : `<div class="cf-q">${esc(it.q).replace("( )", '<span class="cf-blank">(  )</span>')}</div>`}
         <div class="cf-opts ${long ? "long" : ""} ${it.type === "fact" ? "fact" : ""}">${it.opts.map((o, k) => `<button class="cf-opt ${done ? (k === it.ans ? "ok" : k === r.picked ? "no" : "") : ""}" data-pick="${k}" ${done ? "disabled" : ""}>${esc(o)}${done && k === it.ans ? '<span class="pl-ok"> ✓</span>' : ""}</button>`).join("")}</div>
-        ${done ? `<div class="pl-fb" role="status" tabindex="-1"><b class="${good ? "cf-good" : "cf-bad"}">${good ? "정답!" : "아쉬워요."}</b> <span>${esc(plain(it.explain))}</span>${pic ? `<button class="pl-pic" data-toon="${esc(it.word)}">${pic}<span>‘${esc(it.word)}’ 이야기 보기</span></button>` : ""}</div>
-        <div class="cf-qfoot">${it.word && !pic && opt.onWord ? `<button class="cf-btn" data-word="${esc(it.word)}">‘${esc(it.word)}’ 깊이 읽기</button>` : it.cf && opt.onCf ? `<button class="cf-btn" data-cf="${it.cf}">짝 카드 보기</button>` : ""}
+        ${done ? `<div class="pl-fb" role="status" tabindex="-1"><b class="${good ? "cf-good" : "cf-bad"}">${good ? "정답!" : "아쉬워요."}</b> <span>${esc(plain(it.explain))}</span>${sp ? `${it.tip ? `<p class="sp-tip"><b>기억법</b>${esc(it.tip)}</p>` : ""}${it.ex ? `<p class="sp-ex">예) ${esc(it.ex)}</p>` : ""}` : ""}${pic ? `<button class="pl-pic" data-toon="${esc(it.word)}">${pic}<span>${sp ? `왜 이렇게 쓸까? ‘${esc(it.word)}’ 이야기` : `‘${esc(it.word)}’ 이야기 보기`}</span></button>` : ""}</div>
+        <div class="cf-qfoot">${sp ? `<button class="cf-btn ${S.keep.includes(it.id) ? "on" : ""}" data-keep="${it.id}">${S.keep.includes(it.id) ? "★ 단어장에 넣음" : "☆ 단어장에 넣기"}</button>` : ""}${pair ? `<button class="cf-btn" data-cf="${pair}">왜 이렇게 쓸까?</button>` : ""}${sp ? "" : it.word && !pic && opt.onWord ? `<button class="cf-btn" data-word="${esc(it.word)}">‘${esc(it.word)}’ 깊이 읽기</button>` : it.cf && opt.onCf ? `<button class="cf-btn" data-cf="${it.cf}">짝 카드 보기</button>` : ""}
           <button class="cf-btn primary" data-next="1">${r.n + 1 < r.items.length ? "다음" : "결과 보기"}</button></div>` : ""}
       </div>`;
     }
     function render() {
       el.innerHTML = `<div class="st">
-        ${st.mode === "home" ? `<div class="cf-head"><h2>말놀이</h2><p>말의 뿌리를 맞혀 보고, 잊을 만하면 다시 만나요.</p></div>` : `<button class="st-back" data-st="home">← 말놀이 처음으로</button>`}
-        ${st.mode === "home" ? viewHome() : viewQuiz()}</div>`;
+        ${st.mode === "home" ? `<div class="cf-head"><h2>뿌리 캐기</h2><p>왜 이런 말이 됐을까? 말의 뿌리를 맞혀 봐요.</p></div>` : st.mode === "spell" ? `<div class="cf-head"><h2>맞춤법</h2><p>왜 그렇게 쓸까? 까닭을 알면 외울 것이 줄어요.</p></div>` : `<button class="st-back" data-st="home">← ${BACK[homeOf(st.mode)]}</button>`}
+        ${st.mode === "home" ? viewHome() : st.mode === "spell" ? viewSpell() : st.mode === "s_tale" ? viewTales() : taleNo(st.mode) >= 0 ? viewTale(st.r) : viewQuiz()}</div>`;
       const on = (sel, fn) => el.querySelectorAll(sel).forEach(b => b.onclick = () => fn(b));
-      on("[data-st]", b => { if (b.dataset.st === "home") return (opt.onHome && opt.onHome()) || (st.mode = "home", render()); opt.onStart ? opt.onStart(b.dataset.st) : start(b.dataset.st); });
-      on("[data-share]", share);
+      on("[data-st]", b => { if (b.dataset.st === "home") return opt.onHome(homeOf(st.mode)); opt.onStart ? opt.onStart(b.dataset.st) : start(b.dataset.st); });
+      on("[data-share]", share); on("[data-tw]", b => tapWord(b.dataset.tw)); on("[data-hint]", useHint);
+      if (st.mode === "s_tale" && opt.covers) opt.covers();
+      on("[data-saved]", () => opt.onHome("saved")); on("[data-mix]", () => opt.onCf("")); on("[data-reload]", () => location.reload());
+      on("[data-keep]", b => { const id = b.dataset.keep; S.keep = S.keep.includes(id) ? S.keep.filter(x => x !== id) : [...S.keep, id]; save(); const k = S.keep.includes(id); b.classList.toggle("on", k); b.textContent = k ? "★ 단어장에 넣음" : "☆ 단어장에 넣기"; });
       on("[data-again]", b => { start(b.dataset.again, true); if (opt.scroll) window.scrollTo(0, 0); });
       on("[data-word]", b => opt.onWord(b.dataset.word));
-      on("[data-toon]", b => opt.onToon(b.dataset.toon));
+      on("[data-toon]", b => { if (TK) TK.away = true; opt.onToon(b.dataset.toon); });
       on("[data-cf]", b => opt.onCf(b.dataset.cf));
       on("[data-pick]", b => answer(+b.dataset.pick));
       on("[data-next]", next);
       if (st.mode === "deep" && st.r && st.r.picked === null && !st.r.over) runTimer();
     }
-    if (st.mode !== "home") start(st.mode); else render();
+    mineIds = opt.mine || []; if (st.mode !== "home" && st.mode !== "spell") start(st.mode); else render();
     return {render, start};
   }
+  let mineIds = [], TK = null;         // TK: 읽던 옛이야기(그림 이야기를 보고 돌아와도 이어서)
+  /* ── 단어장: 틀린 말과 넣은 맞춤법 ── */
+  const wrongIds = () => Object.keys(S.wrong).filter(id => (S.box[id] || 0) < 3);
+  const wrongCount = () => wrongIds().length;
+  const needSpell = () => wrongIds().some(isSp) || S.keep.length > 0 || dueIds().some(isSp);
+  function forget(id) { delete S.wrong[id]; delete S.box[id]; delete S.due[id]; delete S.last[id]; save(); }
+  function unkeep(id) { S.keep = S.keep.filter(x => x !== id); save(); }
+  /* 목록에 쓸 모양으로: 맞춤법은 바른말과 틀린 꼴, 나머지는 말 이름 */
+  function info(id) {
+    if (isSp(id)) { const r = spRow(id); const ask = r && !r[5].includes("( )"); return r && {id, ask, t:ask ? r[5] : r[6][r[7]], x:ask ? "" : r[6].filter((o, k) => k !== r[7]).join(", "), s:r[8], tip:r[9], ex:r[10], kind:"맞춤법"}; }
+    if (isCf(id)) { const q = makeCfQ(id), c = q && CF().find(x => x.id === q.cf); return c && {id, t:c.pair.map(p => p.w.replace(/\s*✕\s*$/, "")).join(" / "), s:c.key, kind:"헷갈리는 말", cf:c.id}; }
+    const n = wordOf(id), w = W().find(x => x.w === n); return w && {id, t:n, s:w.short, kind:"뿌리", w:n};
+  }
+  const wrongList = () => { const seen = new Set(); return wrongIds().sort((a, b) => String(S.last[b] || "").localeCompare(String(S.last[a] || "")) || S.wrong[b] - S.wrong[a]).map(id => { const x = info(id); return x && {...x, n:S.wrong[id]}; }).filter(Boolean).filter(x => { const k = x.w || x.id; if (seen.has(k)) return false; seen.add(k); return true; }); };
   let KEEP = null;   // 풀다가 이야기를 보고 돌아와도 이어서
 
   /* ── 이야기 대사 글로 보기 ── */
@@ -419,5 +563,5 @@ const STUDY = (() => {
     return rows ? `<details class="st-script"><summary>이야기 대사 글로 보기</summary><ol>${rows}</ol></details>` : "";
   }
 
-  return {record, enroll, seen, hasSeen: (kind, w) => !!S.seen[kind + ":" + w], dueCount: () => dueIds().length, daily, grow, streak, mount, toonScript, progressHTML};
+  return {record, enroll, seen, hasSeen: (kind, w) => !!S.seen[kind + ":" + w], dueCount: () => dueIds().length, dueRoot: () => dueIds().filter(x => !isSp(x) && !isCf(x)).length, daily, grow, loadSpell, loadTale, needSpell, wrongCount, wrongList, forget, keep: () => S.keep.slice(), keepList: () => S.keep.map(info).filter(Boolean), unkeep, streak, mount, toonScript, progressHTML};
 })();
