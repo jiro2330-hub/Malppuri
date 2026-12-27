@@ -51,7 +51,7 @@
     --trapBg:#fdeee8; --trapLine:#efc4b4; --trapInk:#5a2414; --okBg:#eefbd0; --noBg:#fdeee8;
     color-scheme:light;
   }
-  :root[data-theme="light"] :is(.primary,.toonbtn,.st-ico:not(.alt):not(.old),.logo i,.cf-key){box-shadow:inset 0 0 0 1px var(--fillB)}
+  :root[data-theme="light"] :is(.primary,.toonbtn,.st-ico:not(.alt):not(.old),.cf-key){box-shadow:inset 0 0 0 1px var(--fillB)}
   :root[data-theme="light"] .ltabs button.on,:root[data-theme="light"] .cf-btn.primary{box-shadow:inset 0 0 0 1px var(--fillB)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;background:var(--out);color:var(--ink);font-family:var(--sans);font-size:.6875rem;line-height:1.6}
@@ -63,7 +63,7 @@
   /* 상단바 */
   .top{position:sticky;top:0;z-index:20;background:var(--glass);backdrop-filter:blur(12px);display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top))}
   .logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:.8125rem;letter-spacing:-.02em;background:none;border:0;padding:0}
-  .logo i{width:28px;height:28px;border-radius:8px;background:var(--fill);color:var(--on);font-family:var(--sans);font-weight:900;font-style:normal;font-size:.75rem;display:flex;align-items:center;justify-content:center}
+  .logo svg{width:36px;height:36px;flex:none;display:block}
   .iconbtn{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;flex:none}
   .top .sp{flex:1}
   .top .title{font-weight:700;font-size:.75rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -291,6 +291,59 @@
   .cf-opts.long{grid-template-columns:1fr}
   .cf-opts.long .cf-opt{font-size:.6875rem;text-align:left;padding:10px 14px;font-weight:500}
   .cf-opt.big{font-size:1.5rem}
+  /* 말놀이 */
+  .pl{display:block;width:104px;height:113px;flex:none}
+  .pl-day{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:0;border-radius:24px;padding:18px 12px 18px 18px;margin-bottom:10px;background:linear-gradient(125deg,#d8ff5a,#8fe3a0 60%,#7cc4ff);color:#0d0d10}
+  .pl-t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+  .pl-t em{font-style:normal;font-size:.625rem;font-weight:700;background:rgba(255,255,255,.55);border-radius:99px;padding:2px 10px}
+  .pl-t b{font-family:var(--display);font-weight:400;font-size:1.25rem;line-height:1.15}
+  .pl-t i{font-style:normal;font-size:.625rem;line-height:1.5;word-break:keep-all}
+  .pl-go{background:#0d0d10;color:#fff;border-radius:99px;font-size:.6875rem;font-weight:700;padding:9px 16px;margin-top:4px}
+  .pl-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+  .pl-two>*{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;color:inherit;opacity:1}
+  .pl-two span,.pl-two i{display:block;font-style:normal;font-size:.625rem;color:var(--ink3);word-break:keep-all}
+  .pl-two b{display:block;font-family:var(--display);font-weight:400;font-size:1.5rem;line-height:1.25;color:var(--lime)}
+  .pl-two u{display:block;height:6px;border-radius:3px;background:var(--card2);overflow:hidden;margin-top:8px}
+  .pl-two s{display:block;height:100%;background:var(--fillB)}
+  .pl-games{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+  .pl-games button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px;min-height:132px}
+  .pl-games em{font-style:normal;width:38px;height:38px;border-radius:12px;background:var(--fill);color:var(--on);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.8125rem;margin-bottom:4px}
+  .pl-games button:nth-child(2) em{background:#ffd9a0;color:#2a2030}.pl-games button:nth-child(3) em{background:#bfe0ff;color:#2a2030}.pl-games button:nth-child(4) em{background:#ffc2b4;color:#2a2030}
+  .pl-games b{font-size:.75rem;word-break:keep-all}
+  .pl-games i{font-style:normal;font-size:.625rem;color:var(--ink3);line-height:1.5;word-break:keep-all}
+  .pl-bar{height:8px;border-radius:4px;background:var(--card2);overflow:hidden;margin:0 0 12px}
+  .pl-bar i{display:block;height:100%;background:var(--fillB);transition:width .25s}
+  .pl-say{margin:12px 0 16px;padding:16px;border-radius:18px;background:var(--card2)}
+  .pl-say b{font-family:var(--display);font-weight:400;font-size:1.375rem}
+  .pl-say p{margin:8px 0 0;font-size:.8125rem;line-height:1.65;word-break:keep-all}
+  .cf-opts.fact .cf-opt{text-align:center;font-weight:700;font-size:.75rem}
+  .pl-ok{color:var(--lime);font-weight:900}
+  .pl-fb{margin-top:14px;font-size:.6875rem;line-height:1.75;color:var(--ink2)}
+  .pl-fb>b{font-size:.8125rem}
+  .pl-pic{display:block;width:100%;padding:0;margin-top:12px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card2);text-align:left}
+  .pl-pic .cover{position:static;display:block;width:100%;height:138px;opacity:1;overflow:hidden;-webkit-mask:none;mask:none}
+  .pl-pic .cover svg{display:block;width:100%;height:100%}
+  .pl-pic>span:last-child{display:block;padding:10px 14px;font-size:.6875rem;font-weight:700;color:var(--lime)}
+  .cf-q{word-break:keep-all}
+  .pl-soil{display:block;width:100%;height:104px;border-radius:18px;border:1px solid var(--line)}
+  .pl-deep{display:block;width:100%;padding:0;margin-bottom:18px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--card);text-align:left}
+  .pl-deep .pl-soil{border:0;border-radius:0;height:92px}
+  .pl-deep>span{display:block;padding:12px 16px 14px}.pl-deep b{display:block;font-size:.8125rem}.pl-deep i{display:block;font-style:normal;font-size:.625rem;color:var(--ink3);margin:2px 0 6px}
+  .pl-deep em{font-style:normal;font-size:.625rem;font-weight:700;color:var(--lime)}
+  .pl-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .pl-top b{font-family:var(--display);font-weight:400;font-size:1.25rem}.pl-top small{font-family:var(--sans);font-size:.625rem;color:var(--ink3)}
+  .pl-life,.pl-sec{width:78px;display:flex;gap:3px}.pl-sec{justify-content:flex-end;font-family:var(--display);font-size:1.25rem}
+  .pl-life svg{width:22px;height:22px;fill:#ff6b57}.pl-life .off{fill:var(--card2);stroke:var(--line2);stroke-width:1.5}
+  .pl-time{height:8px;border-radius:4px;background:var(--card2);overflow:hidden;margin:8px 0 12px}.pl-time i{display:block;height:100%;background:var(--fillB)}.pl-time i.hot{background:#ff6b57}
+  .pl-end .pl-soil{margin-bottom:14px;height:140px}
+  .pl-weak{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:18px}.pl-weak>div{display:flex;flex-wrap:wrap;gap:6px}.pl-weak small{margin-left:6px;color:var(--coral);font-weight:700;font-size:.625rem}.pl-weak .cf-btn{width:100%}
+  .pl-cal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px 14px;margin-bottom:18px}.pl-cal p{margin:0 0 10px;font-size:.625rem;color:var(--ink3)}.pl-cal p b{color:var(--ink)}
+  .pl-cal div{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:420px}.pl-cal em,.pl-cal i{font-style:normal;font-size:.625rem;text-align:center}.pl-cal em{color:var(--ink3)}
+  .pl-cal i{height:32px;line-height:32px;border-radius:9px;background:var(--card2);color:var(--ink3)}.pl-cal .c1{background:#e2f7a6;color:#26330a}.pl-cal .c2{background:#c5ec62;color:#26330a}.pl-cal .c3{background:#9ed02c;color:#1a2405}.pl-cal .c4{background:#5f8f0c;color:#fff}
+  .pl-cal .now{box-shadow:0 0 0 2px var(--ink)}.pl-cal .fut{background:none;opacity:.55}
+  .pl-end{text-align:center}.pl-end .pl{margin:0 auto 6px;width:140px;height:152px}
+  .pl-miss{margin:14px 0 4px}.pl-miss>span{font-size:.625rem;color:var(--ink3)}.pl-miss>div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+  @media (min-width:700px){.st-grid{grid-template-columns:repeat(4,1fr)}.pl-games{grid-template-columns:repeat(4,1fr)}.pl-day{padding:24px 28px}.pl{width:138px;height:150px}.pl-pic .cover{height:220px}}
   .st-script{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:.625rem;color:var(--ink2)}
   .st-script summary{color:var(--lime);font-weight:700}
   .st-script ol{padding-left:18px;line-height:1.8;margin:8px 0 0}
@@ -636,6 +689,7 @@ function startBrowse(){
 }
 
 const SUBT = {idiom:"속담·관용구", roots:"뿌리로 엮어 보기", fun:"요즘 말"};
+const LOGO = `<svg viewBox="50 74 412 412" aria-hidden="true"><defs><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ff5a"/><stop offset=".55" stop-color="#8fe3a0"/><stop offset="1" stop-color="#7cc4ff"/></linearGradient></defs><rect x="50" y="74" width="412" height="412" rx="104" fill="url(#lgG)"/><path fill="#0d0d10" fill-rule="evenodd" d="M139 117H271V232H139ZM185 153V195H225V153ZM302 105H348V154H382V192H348V240H302ZM165 250H348V328H212V339H355V375H165V295H302V285H165Z"/><g stroke="#0d0d10" stroke-width="20" fill="none" stroke-linecap="round"><path d="M256 372Q250 412 206 442M256 372Q264 418 300 450M256 372V462M232 420Q208 422 186 412"/></g></svg>`;   // 앱 아이콘과 같은 모양(글자 아래로 뻗은 뿌리)
 function topBar(r){
   const th = `<button class="iconbtn" id="thBtn" aria-label="화면 밝기 바꾸기" aria-haspopup="menu">${ic(THEME.mode === "system" ? "auto" : THEME.mode === "light" ? "sun" : "moon", 20)}</button>`;
   const sub = ["w","d"].includes(r.name) || (r.name==="toon" && r.a) || SUBT[r.name];
@@ -644,7 +698,7 @@ function topBar(r){
     const sv = r.name==="w" && findWord(r.a) ? favs.includes(r.a) : null;
     return `<button class="iconbtn" aria-label="뒤로" data-back="1">${ic("back")}</button><div class="title">${esc(title)}</div>${sv === null ? "" : `<button class="iconbtn" id="favTop" aria-pressed="${sv}" aria-label="${sv ? "단어장에서 빼기" : "단어장에 저장"}" ${sv ? 'style="color:var(--lime);border-color:var(--lime)"' : ""}>${ic("save", 20, sv ? "currentColor" : "none")}</button>`}${th}`;
   }
-  return `<button class="logo" data-go="#/home"><i>말</i>말뿌리</button><span class="sp"></span>${th}
+  return `<button class="logo" data-go="#/home">${LOGO}말뿌리</button><span class="sp"></span>${th}
     <button class="iconbtn" aria-label="검색" data-go="#/dict">${ic("search", 20)}</button>`;
 }
 /* 화면 밝기 고르기 */
@@ -667,7 +721,7 @@ async function toggleFav(n){ const w = findWord(n); if (!w) return;
 const favStyle = on => "justify-content:center;" + (on ? "background:var(--card);color:var(--lime);border:1px solid var(--lime)" : "");
 const favLabel = on => `${ic("save", 18, on ? "currentColor" : "none")} ${on ? "단어장에 저장됨" : "단어장에 저장"}`;
 function tabBar(r){
-  const t = [["dict","사전","book"],["toon","이야기","toon"],["home","홈","home"],["quiz","학습","quiz"],["saved","단어장","save"]];
+  const t = [["dict","사전","book"],["toon","이야기","toon"],["home","홈","home"],["quiz","말놀이","quiz"],["saved","단어장","save"]];
   const cur = ["w","d","roots","idiom","fun"].includes(r.name) ? "dict" : r.name==="mix" ? "quiz" : r.name==="" ? "home" : r.name;
   return t.map(([k, l, i]) => `<button class="${cur===k?"on":""} ${k==="home"?"hm":""}" data-go="#/${k}">${ic(i, k==="home" ? 26 : 22)}${l}</button>`).join("");
 }
@@ -724,16 +778,16 @@ function coverHTML(name, scene){
 /* ═════════ 화면: 홈 ═════════ */
 function viewHome(){ requestAnimationFrame(fillCovers);
   const {story, cf, third} = todayCards();
-  const due = STUDY.dueCount(), k = STUDY.streak();
+  const due = STUDY.dueCount(), k = STUDY.streak(), dy = STUDY.daily();
   const isN = w => WT.isNew && WT.isNew(w.w), tl = WORDS.filter(w => WT.has(w.w) && !w.one).reverse(), toons = [...tl.filter(isN), ...tl.filter(w => !isN(w))].sort((a, b) => lateOf(b) - lateOf(a)).slice(0, 12);   // 새로 그린 편 먼저
   const h = DICT.meta && DICT.meta.hist, oe = h && h.length ? h[dayNum() % h.length] : null;
   const sl = FUN_OK().filter(s => s.abbr), qz = sl.length >= 4 ? pickDay(sl, 7404) : null;
   const qopts = qz ? seededOrder([qz, ...seededOrder(sl.filter(s => s !== qz), dayNum()).slice(0, 3)], dayNum() + 3) : [];
   return `<div class="page">
     ${themeNote()}<p class="intro">우리말의 <b>뿌리</b>를 이야기로 만나요</p>
-    <button class="card st-home board" data-go="${due ? "#/quiz/due" : "#/quiz/mix"}">
-      <span class="st-ico">${ic("quiz")}</span><span style="flex:1"><b>${due ? `오늘 복습할 말 ${due}개` : (k ? "오늘의 퀴즈 풀기" : "첫 퀴즈 풀어보기")}</b><br>
-      <span class="muted">${k ? `${k}일 연속 학습 중 · 10문제` : "10문제 · 틀린 말은 다시 나와요"}</span></span>${ic("arrow", 18)}</button>
+    <button class="card st-home board" data-go="${dy && dy.done && due ? "#/quiz/due" : "#/quiz/daily"}">
+      <span class="st-ico">${ic("quiz")}</span><span style="flex:1"><b>${dy && dy.done && due ? `다시 볼 말 ${due}개` : "오늘의 뿌리 캐기"}</b><br>
+      <span class="muted">${dy && dy.done ? (due ? "오늘 뿌리 캐기는 다 했어요" : `오늘은 다 캤어요 · ${dy.ok} / ${dy.total}`) : dy ? `${dy.n} / ${dy.total} 이어서 하기` : `${k ? `${k}일째 이어 가는 중 · ` : ""}하루 10문제 말놀이`}</span></span>${ic("arrow", 18)}</button>
     <div class="sec-h"><h2>오늘의 세 장</h2><small>날마다 바뀌어요</small></div>
     ${story ? `<button class="daily d1" data-go="#/w/${encodeURIComponent(story.w)}">
       ${WT.has(story.w) ? coverHTML(story.w) : ""}<span class="d1in"><span class="dk">① 오늘의 말뿌리 이야기${WT.has(story.w) ? " · 그림" : ""}</span>
@@ -814,8 +868,9 @@ function cfCardsHTML(w){
 
 /* ═════════ 학습 탭 안의 작은 탭 ═════════ */
 function learnTabs(r){
+  if (r.name === "quiz" && r.a && r.a !== "due") return "";   // 놀이 중에는 문제에 자리를 내준다
   const cur = r.name === "mix" ? "mix" : (r.a === "due" ? "due" : "quiz");
-  return `<div class="ltabs">${[["quiz","퀴즈","#/quiz"],["due","복습","#/quiz/due"],["mix","헷갈리는 말","#/mix"]].map(([k, l, h]) => `<button class="${cur===k?"on":""}" data-go="${h}">${l}</button>`).join("")}</div>`;
+  return `<div class="ltabs">${[["quiz","놀이","#/quiz"],["due","다시 보기","#/quiz/due"],["mix","헷갈리는 말","#/mix"]].map(([k, l, h]) => `<button class="${cur===k?"on":""}" data-go="${h}">${l}</button>`).join("")}</div>`;
 }
 
 /* ═════════ 기록 백업·복원 (이 기기 브라우저의 'malppuri-' 기록 전체) ═════════ */
@@ -830,7 +885,7 @@ function parseBackup(t){ t = String(t || "").trim();
     return {at:j.at, data}; } catch (e) { return null; } }
 function backupHTML(){
   const n = Object.keys(backupData()).length;
-  return `<div class="card bk"><div class="lbl">학습 기록 백업</div>
+  return `<div class="card bk"><div class="lbl">나의 기록 백업</div>
     <p class="muted" style="margin:0 0 10px">기록은 이 기기의 브라우저에만 저장돼요. 아이폰 사파리는 오래 쓰지 않으면 기록을 지울 수 있으니, 가끔 백업 코드를 메모장에 붙여 두세요. (지금 저장된 기록 ${n}가지)</p>
     <div class="bkrow"><button class="cf-btn primary" id="bkCopy">백업 코드 복사</button><button class="cf-btn" id="bkFile">파일로 저장</button></div>
     <textarea id="bkText" rows="3" placeholder="불러올 백업 코드를 여기에 붙여 넣으세요"></textarea>
@@ -1100,7 +1155,7 @@ async function render(){
   if (r.name === "home" || !["dict","w","d","toon","mix","quiz","roots","idiom","saved","fun"].includes(r.name)) afterHome();
   if (r.name === "fun") afterFun(r.a);
   if (r.name === "saved") afterSaved();
-  if (r.name === "quiz") STUDY.mount($("#stbox"), {onWord: w => go(`#/w/${encodeURIComponent(w)}`), onCf: id => go(`#/mix/${id}`), scroll: true, start: r.a || null, onHome: () => { if (!route().a) return false; go("#/quiz"); return true; }});
+  if (r.name === "quiz") STUDY.mount($("#stbox"), {onWord: w => go(`#/w/${encodeURIComponent(w)}`), onCf: id => go(`#/mix/${id}`), scroll: true, start: r.a || null, onHome: () => { if (!route().a) return false; go("#/quiz"); return true; }, onStart: m => go(`#/quiz/${m}`), onToon: w => go(`#/toon/${encodeURIComponent(w)}`), hasToon: w => WT.has(w), pic: w => WT.has(w) ? coverHTML(w, 1) : ""});
   if (r.name === "roots") ROOTS.mount($("#rtbox"), {onWord: w => go(`#/w/${encodeURIComponent(w)}`), onCf: id => go(`#/mix/${id}`)});
   if (r.name === "idiom") IDIOM.mount($("#idbox"), {pin: r.a && typeof FUN !== "undefined" && FUN.idioms[+r.a] ? FUN.idioms[+r.a][0] : null});
   if (r.name === "mix") CF.mount($("#cfbox"), {onWord: w => go(`#/w/${encodeURIComponent(w)}`), scroll: true, start: r.a || null});
