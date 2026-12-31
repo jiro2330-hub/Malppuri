@@ -25,7 +25,7 @@ const IDIOM = (() => {
   const isCommon = r => COMMON_SET && COMMON_SET.has(DATA.indexOf(r));
   const load = cb => { if (DATA) return cb(); waiting.push(cb);
     if (waiting.length === 1) { const s = document.createElement("script"); s.src = "data/idioms.js";
-      s.onerror = () => { DATA = []; waiting.forEach(f => f()); waiting = []; }; document.head.appendChild(s); } };
+      s.onerror = () => { s.remove(); DATA = []; waiting.forEach(f => f()); waiting = []; DATA = null; }; document.head.appendChild(s); } };
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const clean = w => w.replace(/\[[^\]]*\]/g, "").replace(/[()]/g, "").replace(/\s+/g, " ").trim();
@@ -110,7 +110,7 @@ const IDIOM = (() => {
       st.round = {items, n:0, score:0, picked:null};
     }
     function render() {
-      if (!DATA.length) { el.innerHTML = `<div class="cf"><div class="cf-head"><h2>속담·관용구</h2><p>자료를 불러오지 못했어요.</p></div></div>`; return; }
+      if (!DATA.length) { el.innerHTML = `<div class="cf"><div class="cf-head"><h2>속담·관용구</h2><p data-off="1">자료를 불러오지 못했어요. 인터넷에 연결한 뒤 다시 열어 주세요. 한 번 열면 그다음부터는 연결 없이도 보여요.</p></div></div>`; return; }
       const nS = DATA.filter(r => r[1] === 0).length, nG = DATA.length - nS;
       const chips = `<div class="cf-chips">${[["자주 쓰는 것", -2, COMMON_SET.size], ["전체", -1, DATA.length], ["속담", 0, nS], ["관용구", 1, nG]].map(([l, k, c]) =>
         `<button class="cf-chip ${st.kind === k ? "on" : ""}" data-id-kind="${k}">${l} <small>${c.toLocaleString()}</small></button>`).join("")}</div>`;

@@ -24,7 +24,7 @@ try{ window.MP_NEW=!localStorage.getItem("mp-tour"); for(var mi=0;mi<localStorag
 </script>
 <title>말뿌리 — 우리말 어원</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
   /* 폰트 크기: root 16pt 기준 rem / 레이아웃: px */
   /* 옛한글 글꼴: 나눔명조 옛한글(OFL)에서 옛한글 자모만 추린 것 */
@@ -444,7 +444,7 @@ try{ window.MP_NEW=!localStorage.getItem("mp-tour"); for(var mi=0;mi<localStorag
     .st-grid{grid-template-columns:repeat(3,1fr)}
     .viewer{max-width:600px;margin-left:auto;margin-right:auto}
   }
-  @media (min-width:1100px){
+  @media (min-width:1000px){
     .app,.tabs{max-width:1080px}
     .toon-list{grid-template-columns:repeat(4,minmax(0,1fr))}
     .dial,.rt-hgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -552,7 +552,47 @@ try{ window.MP_NEW=!localStorage.getItem("mp-tour"); for(var mi=0;mi<localStorag
   .thnote{display:flex;flex-direction:column;gap:10px} .thnote p{margin:0} .thnote div{display:flex;gap:8px}
   .thnote .cf-btn{margin:0;flex:1}
   @media (min-width:700px){.thmenu{--appw:760px} .daily.d1{flex-direction:row;min-height:210px} .daily.d1 .cover{flex:0 0 44%;height:auto} .d1in{flex:1;padding:22px 24px;justify-content:center}}
-  @media (min-width:1100px){.thmenu{--appw:1080px}}
+  @media (min-width:1000px){.thmenu{--appw:1080px}}
+  /* ═════ 태블릿·PC의 홈·단어 화면: 두 단 배치 ═════
+     묶음 상자는 폰에서 display:contents 라서 자리를 차지하지 않는다(폰 화면은 한 줄 그대로). min-height는 가로로 눕힌 폰을 빼려고 둔 것 */
+  .h-today,.h-bot,.h-sec,.w-cols,.w-head,.w-l,.w-r,.w-end,.w-dc{display:contents}
+  .w-dx{display:flex;flex-direction:column;gap:14px}
+  @media (min-width:700px) and (min-height:500px){
+    .page.home,.page.word{padding-left:24px;padding-right:24px}
+    .home .hscroll{margin:0 -24px;padding:0 24px 4px}
+    .h-today{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .h-today>*{grid-column:1/-1}
+    .h-today>.d2:not(:last-child){grid-column:1}.h-today>.d3{grid-column:2}
+    .home .hqo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.home .hqo .opt{margin:0}
+    .page.word{max-width:none}
+    .w-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+    .w-head{display:flex;flex-direction:column;gap:14px;grid-column:1/-1}
+    .w-l,.w-r{display:flex;flex-direction:column;gap:14px;min-width:0}
+    .word .hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));margin:0;padding:0}.word .hcard{width:auto}
+    .w-dc{display:flex;flex-direction:column;gap:14px;min-width:0}.word .hdesc{max-width:760px}
+    .word .dial{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .w-dx:empty{display:none}
+    .page>.w-dx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+    .page>.w-dx>:only-child{grid-column:1/-1}
+    .page>.w-dx.many{display:flex;align-items:stretch}   /* 사투리가 아주 많은 말은 두 단으로 나누지 않고 넓게 */
+    .page>.w-dx>:only-child .dial,.page>.w-dx.many .dial{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .w-end{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+    .w-end>:first-child:nth-last-child(2),.w-end>.favbtn{grid-column:1/-1}
+  }
+  @media (min-width:1000px) and (min-height:500px){
+    .h-today{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto 1fr auto}
+    .h-today>.d1{grid-column:1;grid-row:1/3}.h-today>.dline{grid-column:1;grid-row:3;margin-top:0}
+    .h-today>.d2:not(:last-child){grid-column:2;grid-row:1}.h-today>.d2:last-child{grid-column:2;grid-row:1/4}.h-today>.d3{grid-row:2/4}
+    .h-bot{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px}
+    .h-sec{display:flex;flex-direction:column;gap:14px;min-width:0}.h-sec:only-child{grid-column:1/-1}
+    .h-sec:not(:only-child) .morelinks{flex:1;grid-template-columns:1fr}.h-sec .morelinks .card{justify-content:center}
+    .home .h-sec .hq{flex:1}
+    .w-cols{grid-template-rows:auto 1fr;column-gap:20px}
+    .w-head{grid-column:1}.w-l{grid-column:1;grid-row:2}.w-r{grid-column:2;grid-row:1/3}
+    .word .dial{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .page>.w-dx,.w-end{column-gap:20px}.w-end>.favbtn{width:480px;justify-self:center}
+    .page>.w-dx>:only-child .dial,.page>.w-dx.many .dial{grid-template-columns:repeat(6,minmax(0,1fr))}
+  }
   /* 파일을 받는 동안 빈 화면 대신 보이는 안내. 첫 화면이 그려지면 사라진다 */
   .tourlnk{display:block;margin:6px auto 0;padding:12px 16px;font-size:.6875rem}
   .tourbg{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;justify-content:center;overflow-y:auto;overscroll-behavior:contain}
@@ -623,7 +663,8 @@ const today = (() => { const wk = Math.floor((new Date() - new Date(2026, 0, 5))
 const markEx = s => esc(s).replace(/\{([^}]*)\}/g, "<b>$1</b>");
 
 /* ═════════ 우리말샘 사전 데이터(data/) ═════════ */
-const DICT = {chunks:{}, wait:{}, meta:null};
+const DICT = {chunks:{}, wait:{}, meta:null, off:new Set()};   // off: 연결이 없어 받지 못한 조각(빈 것으로 굳히지 않고 다시 받는다)
+const OFF_MSG = "인터넷 연결이 필요해요. 우리말샘 사전은 한 번 본 말만 연결 없이 다시 열려요.";
 /* 옛한글: 현대 음절 뒤에 옛 자모가 붙으면 음절을 자모로 풀어 한 글꼴로 그리게 함 */
 function oldFix(s){ return typeof s !== "string" ? s : s.replace(/([\uAC00-\uD7A3])(?=[\u1160-\u11FF\uD7B0-\uD7FF])/g, ch => { const i = ch.charCodeAt(0) - 0xAC00, t = i % 28; return String.fromCharCode(0x1100 + Math.floor(i / 588), 0x1161 + Math.floor((i % 588) / 28)) + (t ? String.fromCharCode(0x11A7 + t) : ""); }); }
 /* 옛한글이 든 글자만 골라 제자리에서 고친다(예전 방식보다 약 6배 빠름) */
@@ -636,15 +677,20 @@ function oldFixDeep(v){
 }
 /* 성적인 속어와 정치 비하 표현은 보이지 않게 한다(hide.js, tools/make_hide.py) */
 const hideOK = typeof HIDE_ALL !== "undefined";
-const hideEntry = arr => hideOK ? arr.filter(e => !HIDE_ALL.has(e.id)).map(e => HIDE_PART[e.id] ? {...e, s:e.s.filter(s => !HIDE_PART[e.id].includes(s.n))} : e) : arr;
+/* 번호 대신 이름으로 숨기는 말. 띄어쓰기만 무시하고 이름 전체가 같을 때만 숨긴다 */
+const HIDE_NAME = new Set(["노콘", "이쁜이수술", "개말라", "개말라인간"]);
+const hideName = w => HIDE_NAME.has(String(w).replace(/\s+/g, ""));
+const hideEntry = arr0 => { const arr = arr0.filter(e => !hideName(e.w)); return hideOK ? arr.filter(e => !HIDE_ALL.has(e.id)).map(e => HIDE_PART[e.id] ? {...e, s:e.s.filter(s => !HIDE_PART[e.id].includes(s.n))} : e) : arr; };
 window.DICT_LOAD = (k, arr) => { arr = hideEntry(oldFixDeep(arr)); DICT.chunks[k] = arr; (DICT.wait[k]||[]).forEach(f => f(arr)); delete DICT.wait[k]; };
 window.DICT_META = m => { DICT.meta = m; if (route().name === "dict" || route().name === "home") render(); };
 function dictKey(w){ for (const ch of w){ const c = ch.codePointAt(0); if ((c>=0xAC00&&c<=0xD7A3)||(c>=0x1100&&c<=0x11FF)||/[0-9A-Za-z]/.test(ch)) return c.toString(16).toUpperCase().padStart(4,"0"); } return "0000"; }
 function loadChunk(k){ return new Promise(res => {
   if (DICT.chunks[k]) return res(DICT.chunks[k]);
   if (DICT.wait[k]) { DICT.wait[k].push(res); return; }
-  DICT.wait[k] = [res];
-  const sc = document.createElement("script"); sc.src = `data/s/${k}.js`; sc.onerror = () => window.DICT_LOAD(k, []);
+  DICT.off.delete(k); DICT.wait[k] = [res];
+  const sc = document.createElement("script"); sc.src = `data/s/${k}.js`;
+  sc.onerror = () => { sc.remove(); if (DICT.meta && DICT.meta.keys && !DICT.meta.keys[k]) return window.DICT_LOAD(k, []);   // 사전에 없는 첫 글자
+    DICT.off.add(k); (DICT.wait[k] || []).forEach(f => f([])); delete DICT.wait[k]; };
   document.head.appendChild(sc);
 }); }
 /* 검색용 가벼운 색인(data/i): 단어 이름·뜻 앞부분만 담아 첫 검색이 빠르다. 없으면 전체 조각으로 대신한다. */
@@ -652,22 +698,31 @@ DICT.idx = {}; DICT.iwait = {};
 const idxRow = r => { const t = r[4] ? r[4].split(",") : [];
   return {w:r[0], id:r[1], o:r[2] ? r[2].split(",").map(x => [x]) : [], h:r[3] ? 1 : undefined,
     s:[{d:r[5] + (r[5].length >= 28 ? "…" : ""), t:t[0] || "일반어"}, ...t.slice(1).map(x => ({t:x}))], dl:r[6] ? new Array(r[6]) : undefined, stub:r[7] ? 1 : undefined, light:1}; };
-window.DICT_IDX = (k, arr) => { if (hideOK) arr = arr.filter(r => !HIDE_ALL.has(r[1])).map(r => HIDE_1ST.has(r[1]) ? [...r.slice(0, 5), "", ...r.slice(6)] : r); arr = arr.map(r => { if (OLD_RE.test(r[0])) r[0] = oldFix(r[0]); if (OLD_RE.test(r[5])) r[5] = oldFix(r[5]); return idxRow(r); });
+window.DICT_IDX = (k, arr) => { arr = arr.filter(r => !hideName(r[0])); if (hideOK) arr = arr.filter(r => !HIDE_ALL.has(r[1])).map(r => HIDE_1ST.has(r[1]) ? [...r.slice(0, 5), "", ...r.slice(6)] : r); arr = arr.map(r => { if (OLD_RE.test(r[0])) r[0] = oldFix(r[0]); if (OLD_RE.test(r[5])) r[5] = oldFix(r[5]); return idxRow(r); });
   DICT.idx[k] = arr; (DICT.iwait[k] || []).forEach(f => f(arr)); delete DICT.iwait[k]; };
 function loadIndex(k){ return new Promise(res => {
   if (DICT.idx[k]) return res(DICT.idx[k]);
   if (DICT.chunks[k]) return res(DICT.chunks[k]);
   if (DICT.iwait[k]) { DICT.iwait[k].push(res); return; }
-  DICT.iwait[k] = [res];
+  DICT.off.delete(k); DICT.iwait[k] = [res];
   const sc = document.createElement("script"); sc.src = `data/i/${k}.js`;
-  sc.onerror = () => { loadChunk(k).then(arr => { DICT.idx[k] = arr; (DICT.iwait[k] || []).forEach(f => f(arr)); delete DICT.iwait[k]; }); };
+  sc.onerror = () => { sc.remove(); loadChunk(k).then(arr => { if (!DICT.off.has(k)) DICT.idx[k] = arr; (DICT.iwait[k] || []).forEach(f => f(arr)); delete DICT.iwait[k]; }); };
   document.head.appendChild(sc);
 }); }
 async function dictLookup(w){ return (await loadChunk(dictKey(w))).filter(e => e.w === w); }
 const SEARCH_CACHE = new Map();
-async function dictSearch(q){ if (SEARCH_CACHE.has(q)) return SEARCH_CACHE.get(q); const r = await dictSearch0(q); SEARCH_CACHE.set(q, r); if (SEARCH_CACHE.size > 200) SEARCH_CACHE.delete(SEARCH_CACHE.keys().next().value); return r; }
+async function dictSearch(q){ if (SEARCH_CACHE.has(q)) return SEARCH_CACHE.get(q); const r = await dictSearch0(q); if (DICT.off.has(dictKey(q))) return r; SEARCH_CACHE.set(q, r); if (SEARCH_CACHE.size > 200) SEARCH_CACHE.delete(SEARCH_CACHE.keys().next().value); return r; }
 async function dictSearch0(q){ const a = await loadIndex(dictKey(q)); return [...a.filter(e => e.w===q), ...a.filter(e => e.w!==q && e.w.startsWith(q))].slice(0, 50); }
-(() => { const sc = document.createElement("script"); sc.src = "data/meta.js"; document.head.appendChild(sc); })();
+function loadMeta(){ const sc = document.createElement("script"); sc.src = "data/meta.js"; document.head.appendChild(sc); }
+loadMeta();
+/* 연결이 돌아오면 받지 못했던 자리만 다시 채운다 */
+window.addEventListener("online", () => {
+  const r = route(), had = DICT.off.size; DICT.off.clear();
+  if (!DICT.meta) loadMeta();
+  if (r.name === "idiom" && $("#idbox [data-off]")) return render();
+  if (!had) return;
+  if (r.name === "d") render(); else if (r.name === "w") afterWord(r.a); else if (r.name === "dict") renderDictList();
+});
 
 function histHTML(h){
   if (!h) return "";
@@ -731,8 +786,11 @@ async function browseMore(){
   if (browse.busy) return; browse.busy = true;
   let added = 0;
   while (browse.i < browse.keys.length && added < 120) {
-    const arr = await loadIndex(browse.keys[browse.i++]);
+    const key = browse.keys[browse.i++], arr = await loadIndex(key);
     const box = $("#blist"); if (!box) { browse.busy = false; return; }
+    if (DICT.off.has(key)) {   // 연결 없이도 본 말은 이어서 보여 주고, 안내는 한 번만 붙인다
+      if (!$("#boff")) box.insertAdjacentHTML("beforebegin", `<p class="credit" id="boff">${OFF_MSG}</p>`);
+      if (navigator.onLine) { browse.i--; break; } continue; }
     const tmp = document.createElement("div"); tmp.innerHTML = arr.map(entryHTML).join("");
     bind(tmp); while (tmp.firstChild) box.appendChild(tmp.firstChild);
     added += arr.length;
@@ -840,12 +898,13 @@ function viewHome(){ requestAnimationFrame(fillCovers);
   const h = DICT.meta && DICT.meta.hist, oe = h && h.length ? h[dayNum() % h.length] : null;
   const sl = FUN_OK().filter(s => s.abbr), qz = sl.length >= 4 ? pickDay(sl, 7404) : null;
   const qopts = qz ? seededOrder([qz, ...seededOrder(sl.filter(s => s !== qz), dayNum()).slice(0, 3)], dayNum() + 3) : [];
-  return `<div class="page">
+  return `<div class="page home">
     ${themeNote()}<p class="intro">우리말의 <b>뿌리</b>를 이야기로 만나요</p>
     <button class="card st-home board" data-go="${dy && dy.done && due ? "#/quiz/due" : "#/quiz/daily"}">
       <span class="st-ico">${ic("quiz")}</span><span style="flex:1"><b>${dy && dy.done && due ? `다시 볼 말 ${due}개` : "오늘의 뿌리 캐기"}</b><br>
       <span class="muted">${dy && dy.done ? (due ? "오늘 뿌리 캐기는 다 했어요" : `오늘은 다 캤어요 · ${dy.ok} / ${dy.total}`) : dy ? `${dy.n} / ${dy.total} 이어서 하기` : `${k ? `${k}일째 이어 가는 중 · ` : ""}하루 10문제 말놀이`}</span></span>${ic("arrow", 18)}</button>
     <div class="sec-h"><h2>오늘의 세 장</h2><small>날마다 바뀌어요</small></div>
+    <div class="h-today">
     ${story ? `<button class="daily d1" data-go="#/w/${encodeURIComponent(story.w)}">
       ${WT.has(story.w) ? coverHTML(story.w) : ""}<span class="d1in"><span class="dk">① 오늘의 말뿌리 이야기${WT.has(story.w) ? " · 그림" : ""}</span>
       <span class="dw">${esc(story.w)}${story.hj ? ` <small>${esc(story.hj)}</small>` : ""}</span>
@@ -860,18 +919,19 @@ function viewHome(){ requestAnimationFrame(fillCovers);
           <span class="fbs">${slangBadges(third.v)}</span></button>`
       : `<button class="daily d3" data-go="#/idiom/${FUN.idioms.indexOf(third.v)}"><span class="dk">③ 오늘의 ${third.v[1] ? "관용구" : "속담"}</span>
           <span class="dw sm">${esc(third.v[0])}</span><span class="dd">${esc(third.v[2])}</span><span class="dgo">예문까지 보기 ${ic("arrow", 14)}</span></button>`) : ""}
+    </div>
     ${toons.length ? `<div class="sec-h"><h2>새로 올라온 이야기</h2><button class="lnk" data-go="#/toon">전체 ${WORDS.filter(w => WT.has(w.w)).length}편 ${ic("arrow", 14)}</button></div>
     <div class="hscroll">${toons.map((w, i) => `<button class="tcard tpic" data-go="#/toon/${encodeURIComponent(w.w)}"><span class="tpart" data-cv="${esc(w.w)}"></span><span class="tpb"><span class="w">${esc(w.w)}</span><span class="s">${esc(subOf(w))}</span></span></button>`).join("")}</div>` : ""}
-    ${qz ? `<div class="sec-h"><h2>줄임말 퀴즈</h2><small>오늘의 한 문제</small></div>
+    <div class="h-bot">${qz ? `<div class="h-sec"><div class="sec-h"><h2>줄임말 퀴즈</h2><small>오늘의 한 문제</small></div>
     <div class="card hq"><div class="hqq">‘<b>${esc(qz.w)}</b>’${josa(qz.w, "은", "는")} 무엇의 줄임말일까?</div>
       <div class="hqo">${qopts.map(o => `<button class="opt" data-hq="${o === qz ? 1 : 0}">${esc(o.parts)}</button>`).join("")}</div>
-      <div class="hqa" id="hqa" hidden>${esc(qz.mean)} <button class="lnk" data-go="#/fun">요즘 말 더 보기 ${ic("arrow", 14)}</button></div></div>` : ""}
-    <div class="sec-h"><h2>더 둘러보기</h2></div>
+      <div class="hqa" id="hqa" hidden>${esc(qz.mean)} <button class="lnk" data-go="#/fun">요즘 말 더 보기 ${ic("arrow", 14)}</button></div></div></div>` : ""}
+    <div class="h-sec"><div class="sec-h"><h2>더 둘러보기</h2></div>
     <div class="morelinks">
       <button class="card" data-go="#/idiom"><b>속담·관용구</b><span>뜻 · 예문 · 퀴즈</span></button>
       <button class="card" data-go="#/roots"><b>뿌리로 엮어 보기</b><span>같은 한자 · 연표</span></button>
       <button class="card" data-go="#/fun"><b>요즘 말</b><span>재미로 보는 신조어</span></button>
-    </div>
+    </div></div></div>
     <button class="lnk tourlnk" data-tour="1">말뿌리 사용법 다시 보기</button>
     ${DICT.meta ? `<p class="credit">우리말샘 수집분 ${DICT.meta.stat.words.toLocaleString()}개 표제어 · ${esc(DICT.meta.stat.built)} 기준</p>` : ""}
   </div>`;
@@ -1073,7 +1133,7 @@ function fillDictResults(){
       ? res.map(e => { const k = [...new Set((e.s||[]).map(s => s.t).filter(t => t && t !== "일반어"))];
           return `<button class="item" style="margin-top:8px" data-go="#/d/${dictKey(e.w)}/${e.id}"><span class="t"><span class="w old">${esc(e.w)}</span><span class="h">${esc((e.o||[]).map(o => o[0]).join(","))}</span>${e.h?'<span class="badge b-old">옛 기록</span>':""}${k.map(t => `<span class="badge b-toon">${esc(t)}</span>`).join("")}
           <span class="s">${esc((e.s&&e.s[0]&&e.s[0].d) || (e.dl ? `사투리·옛말 ${e.dl.length}개` : ""))}</span></span>${ic("arrow", 16)}</button>`; }).join("")
-      : `<p class="credit">${DICT.meta ? "아직 수집되지 않았거나 없는 말입니다." : "우리말샘 데이터가 아직 없습니다."}</p>`);
+      : `<p class="credit">${DICT.off.has(dictKey(q)) && !DICT.idx[dictKey(q)] ? OFF_MSG : DICT.meta ? "아직 수집되지 않았거나 없는 말입니다." : "우리말샘 데이터가 아직 없습니다."}</p>`);
     bind($("#dres"));
   });
 }
@@ -1084,17 +1144,20 @@ function viewWord(name){
   if (!w) return `<div class="page"><div class="empty">단어를 찾을 수 없습니다.</div></div>`;
   const fav = favs.includes(w.w);
   const st = STORIES[w.w];
-  return `<div class="page read">
+  const parts = (w.parts||[]).length ? `<div><div class="lbl">한자 풀이</div><div class="hcards">${w.parts.map(p => `<div class="hcard"><div class="c">${esc(p[0])}</div><div class="hun">${esc(p[1])} ${esc(p[2])}</div><div class="n">${esc(p[3])}</div></div>`).join("")}</div></div>` : "";
+  /* 넓은 화면의 두 단: 긴 글(깊이 읽기)이 있으면 한자 풀이를 왼쪽에, 없으면 나머지를 모두 오른쪽에 두어 높이를 맞춘다. 폰에서의 순서는 늘 같다 */
+  return `<div class="page read word"><div class="w-cols"><div class="w-head">
     <div class="tags"><span class="tag lime">#${esc(w.type.replace(/\s/g, "_"))}</span><span class="tag">#${esc(COLS[w.col].replace(/[·\s]/g, "_"))}</span></div>
     <div><span class="bigword${w.w.length > 8 ? " long" : ""}">${esc(w.w)}</span>${w.hj ? `<span class="hj">${esc(w.hj)}</span>` : ""}
       <div class="cert">${w.col === "place" || w.certainty === "풀이" ? "근거" : "어원 신뢰도"} <b>${esc(CERT[w.certainty])}</b></div></div>
     <div class="card def">${esc(w.short)}</div>
+    </div><div class="w-l">
     ${cfCardsHTML(w.w)}
     ${w.trap ? `<div class="trap"><div class="k">이렇게 오해해요</div>${w.trap}</div>` : ""}
     ${WT.has(w.w) ? `<button class="toonbtn" data-go="#/toon/${encodeURIComponent(w.w)}"><span><span class="k">그림으로 보기</span><br><span class="t">${esc(w.w)} 이야기<br>${w.one ? "그림 한 장" : `${(WT.render(w.w).match(/wt-panel/g)||[]).length}컷`}</span></span>
       <span style="width:52px;height:52px;border-radius:26px;background:var(--on);color:var(--fill);display:flex;align-items:center;justify-content:center">${ic("arrow", 24)}</span></button>` : ""}
     <div class="card"><div class="lbl">${w.col === "place" ? "이름의 유래" : w.certainty === "풀이" ? "말 그대로의 뜻" : "어원 한눈에"}</div><p style="margin:0;line-height:1.75;color:var(--read)">${w.origin}</p></div>
-    ${(w.parts||[]).length ? `<div><div class="lbl">한자 풀이</div><div class="hcards">${w.parts.map(p => `<div class="hcard"><div class="c">${esc(p[0])}</div><div class="hun">${esc(p[1])} ${esc(p[2])}</div><div class="n">${esc(p[3])}</div></div>`).join("")}</div></div>` : ""}
+    ${st ? `${parts}</div><div class="w-r">` : `</div><div class="w-r">${parts}`}
     ${(w.steps||[]).length ? `<div class="card"><div class="lbl">꼴과 뜻의 변천</div><div class="tl">${w.steps.map(s => `<div class="st"><div class="e">${esc(s[0])}</div><div class="f old">${esc(s[1])}</div>${s[2] ? `<div class="n">${esc(s[2])}</div>` : ""}</div>`).join("")}</div></div>` : ""}
     ${st ? `<div class="card story"><div class="lbl">깊이 읽기 · 이 말에 얽힌 역사</div>
       <div id="storyBody" style="max-height:220px;overflow:hidden;position:relative">${st.parts.map(s => `<h3>${esc(s[0])}</h3><p>${s[1]}</p>`).join("")}
@@ -1102,10 +1165,11 @@ function viewWord(name){
         <div id="storyFade" style="position:absolute;left:0;right:0;bottom:0;height:80px;background:linear-gradient(transparent,var(--card))"></div></div>
       <button class="more" id="storyMore">전체 읽기 ${ic("down", 14)}</button></div>` : ""}
     ${(w.dialects||[]).length ? `<div class="card"><div class="lbl">지역별 사투리</div><div class="dial">${w.dialects.map(d => `<div class="dcell"><div class="r">${esc(d[0])}</div><div class="f">${esc(d[1])}</div></div>`).join("")}</div></div>` : ""}
-    <div id="dictExtra" style="display:flex;flex-direction:column;gap:14px"></div>
+    ${st ? "</div></div>" : ""}<div id="dictExtra" class="w-dx"></div>${st ? '<div class="w-end">' : ""}
     ${w.ex ? `<div class="card"><div class="lbl">예문</div><div class="ex">${esc(w.ex)}</div></div>` : ""}
     ${(w.see||[]).length ? `<div><div class="lbl">같이 알면 좋은 말</div><div class="see">${w.see.map(s => `<button class="chip" data-go="#/w/${encodeURIComponent(s)}">${esc(s)}</button>`).join("")}</div></div>` : ""}
     <button class="primary favbtn" id="fav" style="${favStyle(fav)}">${favLabel(fav)}</button>
+    ${st ? "</div>" : "</div></div>"}
     <p class="credit">어원 신뢰도 — 정설: 문헌 근거 분명 · 통설: 널리 받아들여짐 · 여러 설: 견해가 갈림 · 민간어원 주의: 근거가 약하거나 틀림 · 전하는 이야기: 전설이나 설화 · 말뜻 풀이: 따로 전하는 유래 없이 글자 그대로 풀이함</p>
   </div>`;
 }
@@ -1115,16 +1179,19 @@ function afterWord(name){
   if (more) more.onclick = () => { $("#storyBody").style.maxHeight = "none"; $("#storyFade").remove(); more.remove(); };
   $("#fav").onclick = () => toggleFav(w.w);
   dictLookup(w.w).then(list => {
-    if (route().name !== "w" || route().a !== name || !list.length) return;
+    if (route().name !== "w" || route().a !== name) return;
+    if (DICT.off.has(dictKey(w.w))) { $("#dictExtra").innerHTML = `<p class="credit">우리말샘의 옛 기록과 사투리는 인터넷에 연결되면 보여요.</p>`; return; }
+    $("#dictExtra").innerHTML = ""; if (!list.length) return;
     const e = list.find(x => x.h) || list.find(x => x.dl) || list[0];
-    const html = histHTML(e.h) + dlHTML(e.dl);
-    if (html) { $("#dictExtra").innerHTML = html; bind($("#dictExtra")); }
+    const html = [histHTML(e.h), dlHTML(e.dl)].filter(Boolean).map(x => `<div class="w-dc">${x}</div>`).join("");
+    if (html) { $("#dictExtra").innerHTML = html; $("#dictExtra").classList.toggle("many", (e.dl||[]).length > 18); bind($("#dictExtra")); }
   });
 }
 
 /* ═════════ 화면: 우리말샘 항목 ═════════ */
 async function viewDictEntry(k, id){
   const e = (await loadChunk(k)).find(x => String(x.id) === String(id));
+  if (!e && DICT.off.has(k)) return `<div class="page"><div class="empty">${OFF_MSG}</div></div>`;
   if (!e) return `<div class="page"><div class="empty">항목을 찾을 수 없습니다.</div></div>`;
   const orig = (e.o||[]).map(o => o[0]).join(", ");
   const senses = (e.s||[]).map(s => `<li>${s.p?`<span class="pos">${esc(s.p)}</span>`:""}${s.t&&s.t!=="일반어"?`<span class="badge b-toon" style="margin:0 4px 0 0">${esc(s.t)}</span>`:""}${(s.r||[]).length?`<span class="badge b-old" style="margin:0 4px 0 0">${esc(s.r.join("·"))}</span>`:""}${esc(s.d||"").replace(/‘([^’]+)’/g, (m, x) => `‘<span class="wl" data-lookup="${x}">${x}</span>’`)}${s.x?`<div class="ex" style="font-size:.625rem;margin-top:2px">${markEx(s.x)}</div>`:""}</li>`).join("");
@@ -1299,11 +1366,19 @@ function bind(root){
   root.querySelectorAll("[data-toggle]").forEach(el => el.onclick = () => { const t = document.getElementById(el.dataset.toggle); const open = t.style.display === "none"; t.style.display = open ? "block" : "none"; el.textContent = open ? "옛 용례 접기" : "세기별 옛 용례 보기"; });
   root.querySelectorAll("[data-lookup]").forEach(el => el.onclick = async () => {
     const w = el.dataset.lookup; if (findWord(w)) return go(`#/w/${encodeURIComponent(w)}`);
-    const l = await dictLookup(w); if (l.length) go(`#/d/${dictKey(w)}/${l[0].id}`); else alert(`‘${w}’은(는) 아직 수집되지 않았습니다.`);
+    const l = await dictLookup(w); if (l.length) go(`#/d/${dictKey(w)}/${l[0].id}`); else alert(DICT.off.has(dictKey(w)) ? OFF_MSG : `‘${w}’은(는) 아직 수집되지 않았습니다.`);
   });
 }
 render();
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  /* 첫 화면이 다 뜬 뒤에 저장을 시작해 첫 실행이 느려지지 않게 한다 */
+  const start = () => navigator.serviceWorker.register("sw.js").then(reg => { reg.update().catch(() => {}); return navigator.serviceWorker.ready; }).then(reg => {
+    if (!firstRun) return;
+    const tell = () => reg.active.postMessage({seen:[...new Set(performance.getEntriesByType("resource").map(x => x.name).filter(u => /\/data\/|^https:\/\/fonts\./.test(u)))]});
+    tell(); setTimeout(tell, 5000);   // 그때 받던 중이던 것은 조금 뒤에 한 번 더 알린다
+  }).catch(() => {}), firstRun = !navigator.serviceWorker.controller;
+  if (document.readyState === "complete") start(); else window.addEventListener("load", start);
+}
 </script>
 </body>
 </html>
