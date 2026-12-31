@@ -636,7 +636,10 @@ function oldFixDeep(v){
 }
 /* 성적인 속어와 정치 비하 표현은 보이지 않게 한다(hide.js, tools/make_hide.py) */
 const hideOK = typeof HIDE_ALL !== "undefined";
-const hideEntry = arr => hideOK ? arr.filter(e => !HIDE_ALL.has(e.id)).map(e => HIDE_PART[e.id] ? {...e, s:e.s.filter(s => !HIDE_PART[e.id].includes(s.n))} : e) : arr;
+/* 번호 대신 이름으로 숨기는 말. 띄어쓰기만 무시하고 이름 전체가 같을 때만 숨긴다 */
+const HIDE_NAME = new Set(["노콘", "이쁜이수술", "개말라", "개말라인간"]);
+const hideName = w => HIDE_NAME.has(String(w).replace(/\s+/g, ""));
+const hideEntry = arr0 => { const arr = arr0.filter(e => !hideName(e.w)); return hideOK ? arr.filter(e => !HIDE_ALL.has(e.id)).map(e => HIDE_PART[e.id] ? {...e, s:e.s.filter(s => !HIDE_PART[e.id].includes(s.n))} : e) : arr; };
 window.DICT_LOAD = (k, arr) => { arr = hideEntry(oldFixDeep(arr)); DICT.chunks[k] = arr; (DICT.wait[k]||[]).forEach(f => f(arr)); delete DICT.wait[k]; };
 window.DICT_META = m => { DICT.meta = m; if (route().name === "dict" || route().name === "home") render(); };
 function dictKey(w){ for (const ch of w){ const c = ch.codePointAt(0); if ((c>=0xAC00&&c<=0xD7A3)||(c>=0x1100&&c<=0x11FF)||/[0-9A-Za-z]/.test(ch)) return c.toString(16).toUpperCase().padStart(4,"0"); } return "0000"; }
@@ -652,7 +655,7 @@ DICT.idx = {}; DICT.iwait = {};
 const idxRow = r => { const t = r[4] ? r[4].split(",") : [];
   return {w:r[0], id:r[1], o:r[2] ? r[2].split(",").map(x => [x]) : [], h:r[3] ? 1 : undefined,
     s:[{d:r[5] + (r[5].length >= 28 ? "…" : ""), t:t[0] || "일반어"}, ...t.slice(1).map(x => ({t:x}))], dl:r[6] ? new Array(r[6]) : undefined, stub:r[7] ? 1 : undefined, light:1}; };
-window.DICT_IDX = (k, arr) => { if (hideOK) arr = arr.filter(r => !HIDE_ALL.has(r[1])).map(r => HIDE_1ST.has(r[1]) ? [...r.slice(0, 5), "", ...r.slice(6)] : r); arr = arr.map(r => { if (OLD_RE.test(r[0])) r[0] = oldFix(r[0]); if (OLD_RE.test(r[5])) r[5] = oldFix(r[5]); return idxRow(r); });
+window.DICT_IDX = (k, arr) => { arr = arr.filter(r => !hideName(r[0])); if (hideOK) arr = arr.filter(r => !HIDE_ALL.has(r[1])).map(r => HIDE_1ST.has(r[1]) ? [...r.slice(0, 5), "", ...r.slice(6)] : r); arr = arr.map(r => { if (OLD_RE.test(r[0])) r[0] = oldFix(r[0]); if (OLD_RE.test(r[5])) r[5] = oldFix(r[5]); return idxRow(r); });
   DICT.idx[k] = arr; (DICT.iwait[k] || []).forEach(f => f(arr)); delete DICT.iwait[k]; };
 function loadIndex(k){ return new Promise(res => {
   if (DICT.idx[k]) return res(DICT.idx[k]);
