@@ -1013,6 +1013,7 @@ function viewHome(){ requestAnimationFrame(fillCovers);
     </div></div></div>
     <button class="lnk tourlnk" data-tour="1">말뿌리 사용법 다시 보기</button>
     ${DICT.meta ? `<p class="credit">우리말샘 수집분 ${DICT.meta.stat.words.toLocaleString()}개 표제어 · ${esc(DICT.meta.stat.built)} 기준</p>` : ""}
+    <a class="lnk tourlnk" style="width:max-content" href="privacy.html">개인정보 처리방침 · 자료 출처</a>
   </div>`;
 }
 const themeNote = () => { try { return localStorage.getItem("mp-theme-note") ? `<div class="card thnote" id="thNote"><p><b>밝은 화면이 생겼어요.</b><br><span class="muted">위쪽 달 모양 단추에서 언제든 바꿀 수 있어요.</span></p><div><button class="cf-btn primary" data-thn="light">밝게 보기</button><button class="cf-btn" data-thn="dark">그대로 두기</button></div></div>` : ""; } catch (e) { return ""; } };
