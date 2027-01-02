@@ -12,6 +12,8 @@
    예전부터 쓰던 사람(malppuri- 기록이 있음)은 어두운 화면을 유지하고 한 번 안내한다. */
 /* 처음 온 사람인지: 다른 파일이 기록을 만들기 전에 살핀다 */
 try{ window.MP_NEW=!localStorage.getItem("mp-tour"); for(var mi=0;mi<localStorage.length;mi++) if((localStorage.key(mi)||"").indexOf("malppuri-")===0) window.MP_NEW=false; }catch(e){ window.MP_NEW=false; }
+/* 처음 온 날에는 고른 이야기와 쉬운 문제부터 보여 준다. 첫날 = 처음 연 날짜(mp-first) */
+try{ var fd=new Date(), fk=fd.getFullYear()+"-"+(fd.getMonth()+1)+"-"+fd.getDate(); if(window.MP_NEW&&!localStorage.getItem("mp-first")) localStorage.setItem("mp-first",fk); window.MP_FIRST=localStorage.getItem("mp-first")===fk; }catch(e){ window.MP_FIRST=false; }
 (function(){ var k="mp-theme", v=null, D=document.documentElement, mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
   try{ v=localStorage.getItem(k);
     if(!v){ var old=false; for(var i=0;i<localStorage.length;i++) if((localStorage.key(i)||"").indexOf("malppuri-")===0) old=true;
@@ -616,6 +618,7 @@ try{ window.MP_NEW=!localStorage.getItem("mp-tour"); for(var mi=0;mi<localStorag
   .tr-quiz{width:100%;max-width:340px;padding:20px 18px;border:1px solid var(--line);border-radius:22px;background:var(--card)}.tr-quiz p{margin:0 0 14px;font-size:1rem}.tr-quiz p b{color:var(--lime)}.tr-quiz>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tr-quiz button{height:58px;border:1px solid var(--line2);border-radius:16px;background:var(--card2);color:var(--ink);font-family:var(--display);font-size:1.125rem}.tr-quiz .ok{background:var(--fill);color:var(--on);opacity:1}.tr-quiz .no{border-color:var(--coral);color:var(--coral);opacity:1}.tr-quiz em{display:block;min-height:40px;margin-top:12px;font-style:normal;font-size:.75rem;line-height:1.6;color:var(--ink2);word-break:keep-all}
   .tr-go{width:100%;max-width:360px;display:grid;gap:10px}.tr-go button{min-height:66px;padding:12px 18px;border:1px solid var(--line2);border-radius:18px;background:var(--card);color:var(--ink);text-align:left}.tr-go button:first-child{background:var(--fill);border-color:var(--fillB);color:var(--on)}.tr-go b{display:block;font-size:.875rem}.tr-go i{font-style:normal;font-size:.6875rem;opacity:.75}
   .tr-tabs{display:flex;justify-content:space-around;width:100%;max-width:340px;margin:20px auto 0;padding:9px 6px;border:1px solid var(--line);border-radius:18px;background:var(--card)}.tr-tabs span{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px;padding:5px 2px;border-radius:12px;font-size:.625rem;color:var(--ink3);opacity:.55}.tr-tabs .on{background:var(--fill);color:var(--on);opacity:1;font-weight:700}
+  .tour .tr-foot{min-height:52px}.hl-pl .pl{display:block;width:150px;height:162px;margin:0 auto}.tour [hidden]{display:none}
   .tr-foot{display:flex;gap:10px}.tr-foot .cf-btn{flex:1;height:52px;margin:0;font-size:.8125rem}.tr-foot .primary{flex:2}
   @media (max-height:700px){.tr-art{min-height:170px}.tr-soil{height:200px}.tr-soil .pl{width:140px;height:152px;margin-left:-70px;top:10px}.tr-body h2{margin-top:14px;font-size:1.375rem}.tr-tabs{margin-top:14px}}
   .boot{margin:0;padding:38vh 20px 0;text-align:center;font-size:1rem;opacity:.7}
@@ -962,6 +965,11 @@ function coverHTML(name, scene){
 }
 
 /* ═════════ 화면: 홈 ═════════ */
+/* 첫날 홈에 놓는 이야기 셋. 누르면 풀이를 거치지 않고 만화가 바로 열린다 */
+const FIRST_TOONS = {"시치미":"매의 꼬리에 달던 이름표라고?", "어쭈구리":"잉어가 구 리를 달렸다고?", "하룻강아지":"태어난 지 하루 된 강아지가 아니라고?"};
+const firstToons = () => Object.keys(FIRST_TOONS).map(findWord).filter(w => w && WT.has(w.w));
+const toonRow = w => `<button class="nxc" data-go="#/toon/${encodeURIComponent(w.w)}"><span class="tpart" data-cv="${esc(w.w)}"></span><span class="nxt"><span class="q">${esc(FIRST_TOONS[w.w])}</span><span class="a">${esc(w.w)} · ${STUDY.hasSeen("toon", w.w) ? "봤어요" : KIND_L[toonKind(w)]}</span></span>${ic("arrow", 18)}</button>`;
+const firstHTML = () => `<div class="sec-h"><h2>처음이라면 이 세 편</h2><small>만화로 1분</small></div><div class="nx">${firstToons().map(toonRow).join("")}</div>`;
 function viewHome(){ requestAnimationFrame(fillCovers);
   const {story, cf, third} = todayCards();
   const due = STUDY.dueRoot(), k = STUDY.streak(), dy = STUDY.daily();
@@ -974,7 +982,7 @@ function viewHome(){ requestAnimationFrame(fillCovers);
     <button class="card st-home board" data-go="${dy && dy.done && due ? "#/quiz/due" : "#/quiz/daily"}">
       <span class="st-ico">${ic("quiz")}</span><span style="flex:1"><b>${dy && dy.done && due ? `다시 볼 말 ${due}개` : "오늘의 뿌리 캐기"}</b><br>
       <span class="muted">${dy && dy.done ? (due ? "오늘 뿌리 캐기는 다 했어요" : `오늘은 다 캤어요 · ${dy.ok} / ${dy.total}`) : dy ? `${dy.n} / ${dy.total} 이어서 하기` : `${k ? `${k}일째 이어 가는 중 · ` : ""}하루 10문제 말놀이`}</span></span>${ic("arrow", 18)}</button>
-    <div class="sec-h"><h2>오늘의 세 장</h2><small>날마다 바뀌어요</small></div>
+    ${window.MP_FIRST ? firstHTML() : ""}<div class="sec-h"><h2>오늘의 세 장</h2><small>날마다 바뀌어요</small></div>
     <div class="h-today">
     ${story ? `<button class="daily d1" data-go="#/w/${encodeURIComponent(story.w)}">
       ${WT.has(story.w) ? coverHTML(story.w) : ""}<span class="d1in"><span class="dk">① 오늘의 말뿌리 이야기${WT.has(story.w) ? " · 그림" : ""}</span>
@@ -1042,9 +1050,28 @@ function openTour(from){
   b.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.6) move(dx < 0 ? 1 : -1); }, {passive:true});
   document.body.appendChild(b); draw(true);
 }
+/* 처음 온 사람의 첫 화면: 질문 하나. 답하면 바로 그 말의 만화로 간다. 사용법 다섯 쪽은 홈 맨 아래에서 본다 */
+function openHello(){
+  closeTour(); closeTheme(); const b = document.createElement("div"); b.id = "tour"; b.className = "tourbg"; document.body.style.overflow = "hidden";
+  b.innerHTML = `<div class="tour" role="dialog" aria-modal="true" aria-label="말뿌리 첫 질문"><div class="tr-top"><span></span><button class="lnk" data-tx="1">건너뛰기</button></div>
+    <div class="tr-body"><div class="hl-pl">${STUDY.plant(1)}</div><h2 tabindex="-1">‘사흘’은 며칠일까요?</h2><p>답을 고르면 까닭을 만화로 보여 드려요.</p>
+    <div class="tr-art"><div class="tr-quiz"><div><button data-tq="1">3일</button><button data-tq="0">4일</button></div><em role="status"></em></div></div></div>
+    <div class="tr-foot"><button class="cf-btn primary" data-hl="1" hidden>만화 보기</button></div></div>`;
+  let t = 0; const leave = h => { clearTimeout(t); if (!b.isConnected) return; closeTour(); if (h) go(h); };
+  const story = "#/toon/" + encodeURIComponent("사흘");
+  b.onclick = e => { const x = e.target.closest("button"); if (!x) return;
+    if (x.dataset.tx) return leave(); if (x.dataset.hl) return leave(story);
+    if (x.dataset.tq === undefined) return; const ok = x.dataset.tq === "1";
+    b.querySelectorAll("[data-tq]").forEach(y => { y.disabled = true; y.classList.add(y.dataset.tq === "1" ? "ok" : y === x ? "no" : "off"); });
+    b.querySelector("em").innerHTML = `<b>${ok ? "맞아요! 3일이에요." : "많이들 헷갈려요. 3일이에요."}</b> 왜 헷갈릴까요?`;
+    const g = b.querySelector("[data-hl]"); g.hidden = false; g.focus({preventScroll:true}); t = setTimeout(() => leave(story), 2200); };
+  b.onkeydown = e => { if (e.key === "Escape") return leave(); if (e.key !== "Tab") return;
+    const f = [...b.querySelectorAll("button:not([disabled]):not([hidden])")], a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } };
+  document.body.appendChild(b); b.querySelector("h2").focus({preventScroll:true});
+}
 function afterHome(){
   document.querySelectorAll("[data-tour]").forEach(b => b.onclick = () => openTour(b));
-  if (window.MP_NEW && /^#?\/?(home)?$/.test(location.hash.replace("#/", ""))) { window.MP_NEW = false; openTour(); }
+  if (window.MP_NEW && /^#?\/?(home)?$/.test(location.hash.replace("#/", ""))) { window.MP_NEW = false; openHello(); }
   document.querySelectorAll("[data-thn]").forEach(b => b.onclick = () => setTheme(b.dataset.thn));
   document.querySelectorAll("[data-hq]").forEach(b => b.onclick = () => {
     document.querySelectorAll("[data-hq]").forEach(x => { x.disabled = true; if (x.dataset.hq === "1") x.classList.add("ok"); });
@@ -1306,13 +1333,14 @@ const LATE = ["할머니","옥수수","부추","감기","시발점","일절 / �
 const lateOf = w => (LATE.indexOf(w.w) + 1) * 2e4;
 const subOf = w => w.col === "place" ? w.short.split(/에 있는|에 각각|에 걸쳐|의 옛|지역의| 사이|에 있던/)[0] : hookOf(w);
 const hookOf = w => (typeof HOOKS !== "undefined" && HOOKS[w.w]) || (w.col === "place" ? `${w.w}, 왜 이런 이름이 붙었을까?` : w.short.length > 34 ? w.short.slice(0, 32) + "…" : w.short);
-const nextQ = w => (typeof HOOKS !== "undefined" && HOOKS[w.w]) || (w.col === "place" ? hookOf(w) : `‘${w.w}’, 어디서 온 말일까?`);
+const nextQ = w => (window.MP_FIRST && FIRST_TOONS[w.w]) || (typeof HOOKS !== "undefined" && HOOKS[w.w]) || (w.col === "place" ? hookOf(w) : `‘${w.w}’, 어디서 온 말일까?`);
 /* 이어서 볼 이야기 셋: 관련된 말 → 같은 갈래 → 다른 갈래. 안 본 것 먼저 */
 function nextToons(name){
   const me = findWord(name), has = WORDS.filter(w => w.w !== name && WT.has(w.w)), kd = me ? toonKind(me) : "word", un = w => !STUDY.hasSeen("toon", w.w), out = [];
+  if (window.MP_FIRST) out.push(...firstToons().filter(w => w.w !== name && un(w)));   // 첫날에는 고른 세 편부터
   const add = list => { const l = list.filter(w => !out.includes(w)), q = l.filter(un); const p = q.length ? q : l; if (p.length) out.push(p[Math.floor(Math.random() * p.length)]); };
-  add(((me && me.see) || []).map(findWord).filter(w => w && has.includes(w)));
-  add(has.filter(w => toonKind(w) === kd && !w.one)); add(has.filter(w => toonKind(w) !== kd && !w.one));
+  if (out.length < 3) add(((me && me.see) || []).map(findWord).filter(w => w && has.includes(w)));
+  if (out.length < 3) add(has.filter(w => toonKind(w) === kd && !w.one)); if (out.length < 3) add(has.filter(w => toonKind(w) !== kd && !w.one));
   while (out.length < 3 && out.length < has.length) add(has);
   return out;
 }

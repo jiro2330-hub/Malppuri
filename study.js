@@ -57,6 +57,8 @@ const FACTS = [
   ["이판사판","조선 때 스님은 어느 쪽이 되든 막다른 길이라 나온 말이다.",2,"유명한 풀이지만, 쉽게 믿기 어렵다고 본 어원학자도 있어요."]
 ];
 /* ── 함정 피하기: [말, 물음, 맞는 답, [흔한 오해, …], 풀이] ── */
+/* 처음 온 날의 ‘오늘의 뿌리 캐기’: 누구나 아는 말로만. ‘아직 몰라요’가 답인 것은 넣지 않는다 */
+const FIRST_Q = ["w:금일:trap", "f:24", "w:결재 / 결제:trap", "f:12", "w:하룻강아지:trap", "f:10", "w:우천 시:trap", "f:3", "w:까치설:trap", "f:13"];
 const TRAPS = [
   ["심심하다","“심심한 사과를 드립니다.” 어떤 사과일까?","매우 깊고 간절한 사과",["지루하고 성의 없는 사과","싱거워서 맛없는 사과"],"‘심할 심(甚)’에 ‘깊을 심(深)’이에요. 지루하다는 ‘심심하다’와는 다른 말이에요."],
   ["금일","화요일에 받은 문자. “금일까지 제출하세요.” 언제까지일까?","화요일",["금요일","수요일"],"금일(今日)은 ‘오늘’이에요. 금요일의 ‘금’은 쇠 금(金)이에요."],
@@ -258,6 +260,7 @@ const STUDY = (() => {
       return out;                     // 번호만 만들고 문제는 나올 때 만든다
     }
     if (mode === "fact") return fresh(FACTS.map((f, i) => `f:${i}`)).slice(0, 10).map(fromId);
+    if (mode === "daily" && window.MP_FIRST && !S.daily) { const q = FIRST_Q.map(fromId).filter(Boolean); if (q.length === 10) return q; }   // 첫날 첫 판은 쉬운 문제로, 차례도 그대로
     if (mode === "daily") {
       const used = new Set(), out = [], put = q => { if (!q) return false; const k = q.word || q.id; if (used.has(k)) return false; used.add(k); out.push(q); return true; };
       shuffle(dueIds().filter(x => !isSp(x) && !isCf(x))).map(fromId).forEach(q => { if (out.length < 4) put(q); });
