@@ -24,7 +24,8 @@ try{ window.MP_NEW=!localStorage.getItem("mp-tour"); for(var mi=0;mi<localStorag
 </script>
 <title>말뿌리 — 우리말 어원</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<!-- 글꼴을 기다리느라 첫 화면이 비지 않게, 받은 뒤에 적용한다 -->
+<link rel="stylesheet" crossorigin media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
   /* 폰트 크기: root 16pt 기준 rem / 레이아웃: px */
   /* 옛한글 글꼴: 나눔명조 옛한글(OFL)에서 옛한글 자모만 추린 것 */
@@ -613,9 +614,73 @@ try{ window.MP_NEW=!localStorage.getItem("mp-tour"); for(var mi=0;mi<localStorag
   .tr-foot{display:flex;gap:10px}.tr-foot .cf-btn{flex:1;height:52px;margin:0;font-size:.8125rem}.tr-foot .primary{flex:2}
   @media (max-height:700px){.tr-art{min-height:170px}.tr-soil{height:200px}.tr-soil .pl{width:140px;height:152px;margin-left:-70px;top:10px}.tr-body h2{margin-top:14px;font-size:1.375rem}.tr-tabs{margin-top:14px}}
   .boot{margin:0;padding:38vh 20px 0;text-align:center;font-size:1rem;opacity:.7}
+  /* 로딩 화면: 땅 위에는 앱 아이콘의 ‘말’, 땅속에는 자라나는 뿌리. 글꼴·그림 파일을 기다리지 않게 모두 이 파일 안에서 그린다 */
+  .sp{--u:min(58vw,29vh,380px);--h:43vh;position:fixed;inset:0;z-index:90;overflow:hidden;color:#f2f2ee;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+  .sp[hidden]{display:none}
+  .sp-sky{position:absolute;left:0;right:0;top:0;height:var(--h);overflow:hidden;background:linear-gradient(135deg,#d8ff5a 0%,#8fe3a0 62%,#7cc4ff 118%)}
+  .sp-sky::before{content:"";position:absolute;right:-16vmin;top:-12vmin;width:62vmin;height:62vmin;border-radius:50%;background:rgba(255,255,255,.2)}
+  .sp-mal{position:absolute;left:50%;bottom:-1px;width:var(--u);margin-left:calc(var(--u)/-2);display:block;transform-origin:50% 100%;animation:spMal .62s cubic-bezier(.3,1.5,.5,1) both}
+  .sp-soil{position:absolute;left:0;right:0;top:var(--h);bottom:0;background:linear-gradient(#17171c,#0d0d10 46%)}
+  .sp-root{position:absolute;left:50%;top:-1px;width:calc(var(--u)*1.5);margin-left:calc(var(--u)*-.75);display:block;overflow:visible}
+  .sp-root path{fill:none;stroke:url(#spG);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:spGrow .75s cubic-bezier(.3,.7,.3,1) forwards}
+  .sp-root .b{animation-duration:.5s;animation-delay:.42s}.sp-root .c{animation-duration:.4s;animation-delay:.7s}
+  .sp-root circle{fill:#d8ff5a;transform-box:fill-box;transform-origin:center;animation:spTip .4s .95s cubic-bezier(.3,1.7,.5,1) both}
+  .sp-old{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#f2f2ee;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.17}
+  .sp-tx{position:absolute;left:24px;right:24px;top:calc(var(--u)*.86);text-align:center;word-break:keep-all;animation:spUp .5s .6s cubic-bezier(.2,.8,.3,1) both}
+  .sp-tx small{display:block;margin-bottom:8px;font-size:.75rem;font-weight:700;color:#c8ff3a}
+  .sp-tx b{display:block;font-size:clamp(1.25rem,6.4vw,2rem);line-height:1.35;font-weight:900;letter-spacing:-.03em}
+  .sp-wait{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));text-align:center;font-size:.6875rem;color:#a5a5af;opacity:0;transition:opacity .3s}
+  .sp.slow .sp-wait{opacity:1}
+  .sp.out{pointer-events:none}
+  .sp-sky,.sp-soil{transition:transform .5s cubic-bezier(.7,0,.25,1)}
+  .sp.out .sp-sky{transform:translateY(-102%)}.sp.out .sp-soil{transform:translateY(102%)}
+  @keyframes spMal{from{transform:translateY(-16px) scale(.97,1.04)}60%{transform:scale(1.04,.95)}to{transform:none}}
+  @keyframes spGrow{to{stroke-dashoffset:0}}
+  @keyframes spTip{from{transform:scale(0)}to{transform:none}}
+  @keyframes spUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.sp *{animation:none!important}.sp-root path{stroke-dashoffset:0}.sp-sky,.sp-soil{transition:none}.sp{transition:opacity .25s}.sp.out{opacity:0}.sp.out .sp-sky,.sp.out .sp-soil{transform:none}}
 </style>
 </head>
 <body>
+<div class="sp" id="sp" aria-hidden="true" hidden>
+  <div class="sp-sky"><svg class="sp-mal" viewBox="126 105 270 270"><path fill="#0d0d10" fill-rule="evenodd" d="M139 117H271V232H139ZM185 153V195H225V153ZM302 105H348V154H382V192H348V240H302ZM165 250H348V328H212V339H355V375H165V295H302V285H165Z"/></svg></div>
+  <div class="sp-soil">
+    <!-- 이제는 쓰지 않는 옛 글자(반치음, 아래아, 옛이응, 순경음 비읍)를 화석처럼 묻어 둔다 -->
+    <svg class="sp-old"><svg x="7%" y="36%" width="46" height="46" viewBox="0 0 60 60" overflow="visible"><path d="M30 8L54 50H6Z"/></svg><svg x="84%" y="33%" width="40" height="52" viewBox="0 0 50 66" overflow="visible"><path d="M25 4V20"/><circle cx="25" cy="40" r="19"/></svg><svg x="12%" y="78%" width="42" height="64" viewBox="0 0 50 76" overflow="visible"><path d="M8 4V38H42V4M8 20H42"/><circle cx="25" cy="58" r="13"/></svg><svg x="86%" y="72%" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="#f2f2ee"/></svg></svg>
+    <svg class="sp-root" viewBox="0 0 400 220"><defs><linearGradient id="spG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset="0" stop-color="#d8ff5a"/><stop offset=".6" stop-color="#8fe3a0"/><stop offset="1" stop-color="#7cc4ff"/></linearGradient></defs>
+      <path pathLength="1" stroke-width="15" d="M200 -6C200 50 196 110 202 186"/><path pathLength="1" stroke-width="13" d="M197 -6C192 60 150 84 92 132"/><path pathLength="1" stroke-width="13" d="M203 -6C210 58 252 82 306 140"/>
+      <path class="b" pathLength="1" stroke-width="9" d="M163 77C128 82 84 78 42 58"/><path class="b" pathLength="1" stroke-width="9" d="M240 78C280 84 322 74 360 50"/><path class="b" pathLength="1" stroke-width="8" d="M199 92C184 124 166 142 148 168"/><path class="b" pathLength="1" stroke-width="8" d="M199 100C216 130 236 146 252 176"/>
+      <path class="c" pathLength="1" stroke-width="6" d="M92 76C72 84 52 96 34 112"/><path class="c" pathLength="1" stroke-width="6" d="M308 76C330 84 350 96 368 108"/>
+      <circle cx="202" cy="190" r="8"/><circle cx="90" cy="134" r="7"/><circle cx="308" cy="142" r="7"/><circle cx="40" cy="57" r="6"/><circle cx="362" cy="49" r="6"/><circle cx="33" cy="113" r="5"/><circle cx="369" cy="109" r="5"/></svg>
+    <div class="sp-tx"><small></small><b></b></div><div class="sp-wait">뿌리를 캐는 중이에요…</div>
+  </div>
+</div>
+<script>
+/* 로딩 화면은 앱을 새로 켜서 홈으로 들어올 때만 보인다(새로고침·공유 주소로 바로 들어온 때는 생략).
+   처음 온 사람: 앱이 무엇인지 한마디. 다시 온 사람: 날마다 다른 말과 그 뿌리 하나(app_data.js에서 ‘정설’인 말만). 같은 날 또 켜면 짧게. 누르면 바로 넘어간다 */
+window.SPLASH = (function(){
+  var s = document.getElementById("sp"), ready = false, skip = false, over = false, t0 = 0, hold = 2200, tSlow, today = new Date().toDateString(), seen = null, used = null;
+  var R = [["시치미","매의 꽁지에 매던 이름표"],["술래","밤길을 지키던 군졸 ‘순라’"],["퇴짜","물리친 옷감에 찍던 ‘퇴’ 자"],["압권","맨 위에 얹은 으뜸 답안지"],["터무니","터를 잡은 자취"],["박차","말을 재촉하던 신발 뒤축의 쇠"],["숙맥","콩과 보리"],["푸념","굿판에서 무당이 전하던 꾸지람"]];
+  function off(){ if (over) return; over = true; clearTimeout(tSlow); THEME.apply(); s.classList.add("out"); setTimeout(function(){ s.remove(); }, 560); }
+  function check(){ if (!ready || over) return; var left = skip ? 0 : hold - (performance.now() - t0); if (left <= 0) off(); else setTimeout(check, left); }
+  function done(){ ready = true; check(); }
+  try { used = sessionStorage.getItem("mp-sp"); sessionStorage.setItem("mp-sp", "1"); seen = localStorage.getItem("mp-sp-day"); } catch(e) {}
+  if (used || !/^(#\/?(home)?)?$/.test(location.hash)) { s.remove(); return {done:function(){}}; }
+  var d = new Date(), r = R[Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5) % R.length], tx = s.querySelector(".sp-tx");
+  if (window.MP_NEW || seen !== today) {
+    tx.children[0].textContent = window.MP_NEW ? "우리가 매일 쓰는" : "‘" + r[0] + "’의 뿌리는";
+    tx.children[1].textContent = window.MP_NEW ? "말에도 뿌리가 있어요" : r[1];
+  } else { tx.remove(); hold = 1100; }
+  try { localStorage.setItem("mp-sp-day", today); } catch(e) {}
+  s.hidden = false; t0 = performance.now(); document.getElementById("tc").content = "#d8ff5a";
+  requestAnimationFrame(function(){ t0 = performance.now(); });
+  tSlow = setTimeout(function(){ s.classList.add("slow"); }, 3500);
+  s.onclick = function(){ skip = true; check(); };
+  document.addEventListener("keydown", function(){ skip = true; check(); }, {once:true});
+  window.addEventListener("load", done);   // 중간에 오류가 나도 로딩 화면에 갇히지 않게 한다
+  return {done:done};
+})();
+</script>
 <div class="app">
   <header class="top" id="top"></header>
   <main id="view"><p class="boot" role="status">말뿌리를 여는 중이에요…</p></main>
@@ -1369,7 +1434,7 @@ function bind(root){
     const l = await dictLookup(w); if (l.length) go(`#/d/${dictKey(w)}/${l[0].id}`); else alert(DICT.off.has(dictKey(w)) ? OFF_MSG : `‘${w}’은(는) 아직 수집되지 않았습니다.`);
   });
 }
-render();
+render().finally(SPLASH.done);
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   /* 첫 화면이 다 뜬 뒤에 저장을 시작해 첫 실행이 느려지지 않게 한다 */
   const start = () => navigator.serviceWorker.register("sw.js").then(reg => { reg.update().catch(() => {}); return navigator.serviceWorker.ready; }).then(reg => {

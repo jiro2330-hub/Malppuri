@@ -2,7 +2,7 @@
    - 앱 본체(CORE): 새 판을 올릴 때마다 한 벌을 통째로 저장한다. 연결되면 늘 새 파일을 받고, 끊기거나 느리면 저장본을 쓴다.
    - 사전(data/): 수백 MB라 미리 받지 않고 한 번 본 조각만 저장한다. 새 판이 되어도 본 말은 남고, 연결되면 새 자료로 바뀐다.
    - 구글 글꼴: 한 번 쓴 것만 저장한다. */
-const VER = "malppuri-202612312330";
+const VER = "malppuri-202612312352";
 const SEEN = "malppuri-seen", FONTS = "malppuri-fonts";
 const CORE = ["index.html", "mobile.html", "app_data.js", "confuse.js", "study.js", "spell.js", "tale.js", "roots.js", "idioms.js", "fun.js", "toon2.js", "hide.js", "data/meta.js", "fonts/yethangul.woff2",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
