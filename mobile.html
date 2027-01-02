@@ -127,6 +127,11 @@ try{ window.MP_NEW=!localStorage.getItem("mp-tour"); for(var mi=0;mi<localStorag
   .tag.lime{background:var(--fill);border-color:var(--fillB);color:var(--on);font-weight:700}
   .bigword{font-family:var(--display);font-size:3.25rem;line-height:1;letter-spacing:-.02em;word-break:keep-all}
   .bigword.long{font-size:2.125rem;line-height:1.2}
+  /* 긴 이름이 화면 밖으로 밀리지 않게, 띄어쓰기 없이 이어진 글자 수(--n)에 맞춰 줄인다 */
+  .bw{container-type:inline-size}
+  .bigword{overflow-wrap:anywhere}
+  .bw .bigword{font-size:min(3.25rem,max(1.25rem,calc(99cqw/var(--n,1))))}
+  .bw .bigword.long{font-size:min(2.125rem,max(1.25rem,calc(99cqw/var(--n,1))))}
   .toonbtn>:last-child{flex:0 0 auto;margin-left:10px}
   .bigword.old{font-family:var(--old);font-weight:700}
   .hj{font-size:1rem;color:var(--ink3);margin-left:6px;font-family:var(--old)}
@@ -658,6 +663,7 @@ let favs = [];
 try { favs = JSON.parse(localStorage.getItem("malppuri-favs") || "[]"); } catch (e) { favs = []; }
 const saveFavs = () => { try { localStorage.setItem("malppuri-favs", JSON.stringify(favs)); } catch (e) {} };
 
+const runLen = w => Math.max(1, ...String(w).split(/\s+/).map(x => x.length));   // 띄어쓰기 없이 이어진 가장 긴 글자 수
 const findWord = w => WORDS.find(x => x.w === w);
 const today = (() => { const wk = Math.floor((new Date() - new Date(2026, 0, 5)) / (7 * 864e5)); return WORDS[((wk % WORDS.length) + WORDS.length) % WORDS.length]; })(); // 이번 주 단어
 const markEx = s => esc(s).replace(/\{([^}]*)\}/g, "<b>$1</b>");
@@ -1148,7 +1154,7 @@ function viewWord(name){
   /* 넓은 화면의 두 단: 긴 글(깊이 읽기)이 있으면 한자 풀이를 왼쪽에, 없으면 나머지를 모두 오른쪽에 두어 높이를 맞춘다. 폰에서의 순서는 늘 같다 */
   return `<div class="page read word"><div class="w-cols"><div class="w-head">
     <div class="tags"><span class="tag lime">#${esc(w.type.replace(/\s/g, "_"))}</span><span class="tag">#${esc(COLS[w.col].replace(/[·\s]/g, "_"))}</span></div>
-    <div><span class="bigword${w.w.length > 8 ? " long" : ""}">${esc(w.w)}</span>${w.hj ? `<span class="hj">${esc(w.hj)}</span>` : ""}
+    <div class="bw"><span class="bigword${w.w.length > 8 ? " long" : ""}" style="--n:${runLen(w.w)}">${esc(w.w)}</span>${w.hj ? `<span class="hj">${esc(w.hj)}</span>` : ""}
       <div class="cert">${w.col === "place" || w.certainty === "풀이" ? "근거" : "어원 신뢰도"} <b>${esc(CERT[w.certainty])}</b></div></div>
     <div class="card def">${esc(w.short)}</div>
     </div><div class="w-l">
@@ -1197,7 +1203,7 @@ async function viewDictEntry(k, id){
   const senses = (e.s||[]).map(s => `<li>${s.p?`<span class="pos">${esc(s.p)}</span>`:""}${s.t&&s.t!=="일반어"?`<span class="badge b-toon" style="margin:0 4px 0 0">${esc(s.t)}</span>`:""}${(s.r||[]).length?`<span class="badge b-old" style="margin:0 4px 0 0">${esc(s.r.join("·"))}</span>`:""}${esc(s.d||"").replace(/‘([^’]+)’/g, (m, x) => `‘<span class="wl" data-lookup="${x}">${x}</span>’`)}${s.x?`<div class="ex" style="font-size:.625rem;margin-top:2px">${markEx(s.x)}</div>`:""}</li>`).join("");
   return `<div class="page read">
     <div class="tags">${e.wt?`<span class="tag lime">#${esc(e.wt)}</span>`:""}${e.h?'<span class="tag">#옛기록</span>':""}${e.stub?'<span class="tag">#표제어_수집_전</span>':""}</div>
-    <div><span class="bigword old">${esc(e.w)}</span>${orig?`<span class="hj">${esc(orig)}</span>`:""}</div>
+    <div class="bw"><span class="bigword old" style="--n:${runLen(e.w)}">${esc(e.w)}</span>${orig?`<span class="hj">${esc(orig)}</span>`:""}</div>
     ${senses ? `<div class="card"><div class="lbl">뜻</div><ol class="senses">${senses}</ol></div>` : ""}
     ${cfCardsHTML(e.w)}
     ${e.et ? `<div class="card"><div class="lbl">어원</div><div class="old" style="font-size:.6875rem">${esc(e.et)}</div></div>` : ""}
