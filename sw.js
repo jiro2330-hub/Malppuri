@@ -4,7 +4,7 @@
    - 구글 글꼴: 한 번 쓴 것만 저장한다. */
 const VER = "malppuri-202612312330";
 const SEEN = "malppuri-seen", FONTS = "malppuri-fonts";
-const CORE = ["index.html", "mobile.html", "app_data.js", "confuse.js", "study.js", "spell.js", "tale.js", "roots.js", "idioms.js", "fun.js", "toon2.js", "hide.js", "data/meta.js", "fonts/yethangul.woff2",
+const CORE = ["index.html", "mobile.html", "privacy.html", "app_data.js", "confuse.js", "study.js", "spell.js", "tale.js", "roots.js", "idioms.js", "fun.js", "toon2.js", "hide.js", "data/meta.js", "fonts/yethangul.woff2",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 const WAIT = 3000;                                   // 이만큼 기다려도 답이 없으면 저장본을 쓴다
 const MAX = {"data/s/":150, "data/i/":600, "":300};  // 저장할 조각 수(넘으면 먼저 저장한 것부터 지움)
