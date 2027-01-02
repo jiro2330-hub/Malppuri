@@ -749,7 +749,7 @@ function oldFixDeep(v){
 /* 성적인 속어와 정치 비하 표현은 보이지 않게 한다(hide.js, tools/make_hide.py) */
 const hideOK = typeof HIDE_ALL !== "undefined";
 /* 번호 대신 이름으로 숨기는 말. 띄어쓰기만 무시하고 이름 전체가 같을 때만 숨긴다 */
-const HIDE_NAME = new Set(["노콘", "이쁜이수술", "개말라", "개말라인간"]);
+const HIDE_NAME = new Set(["노콘", "이쁜이수술", "예쁜이수술", "개말라", "개말라인간"]);
 const hideName = w => HIDE_NAME.has(String(w).replace(/\s+/g, ""));
 const hideEntry = arr0 => { const arr = arr0.filter(e => !hideName(e.w)); return hideOK ? arr.filter(e => !HIDE_ALL.has(e.id)).map(e => HIDE_PART[e.id] ? {...e, s:e.s.filter(s => !HIDE_PART[e.id].includes(s.n))} : e) : arr; };
 window.DICT_LOAD = (k, arr) => { arr = hideEntry(oldFixDeep(arr)); DICT.chunks[k] = arr; (DICT.wait[k]||[]).forEach(f => f(arr)); delete DICT.wait[k]; };
